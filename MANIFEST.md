@@ -1,0 +1,150 @@
+# SmartEnum Repository Manifest
+
+Technical inventory and navigation contract for this repository. For product direction see [ROADMAP.md](ROADMAP.md). For end-user introduction see [README.md](README.md).
+
+## 1. Repository purpose
+
+SmartEnum is a lightweight Smart Enum library for .NET: named, typed values with compile-time instance discovery, a validated registry, lookup APIs, and value-based equality—without reflection-based discovery or manual registration.
+
+## 2. Package identity and current version
+
+| Field | Value | Source |
+| --- | --- | --- |
+| Shipping `PackageId` | `SmartEnum` | [`src/SmartEnum.Packaging/SmartEnum.Packaging.csproj`](src/SmartEnum.Packaging/SmartEnum.Packaging.csproj) |
+| Shipping `Version` | `1.0.0-preview.1` | same |
+| Core restore id (not shipping) | `SmartEnum.Core` (`IsPackable=false`) | [`src/SmartEnum/SmartEnum.csproj`](src/SmartEnum/SmartEnum.csproj) |
+| Generator packable | `false` | [`src/SmartEnum.Generators/SmartEnum.Generators.csproj`](src/SmartEnum.Generators/SmartEnum.Generators.csproj) |
+
+**Publication:** Preview packaging is implemented in-repo. This manifest does **not** claim the package is published on NuGet.org. See [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) and [ROADMAP.md](ROADMAP.md) (M2.10).
+
+## 3. Supported target frameworks
+
+| Project | `TargetFramework` |
+| --- | --- |
+| `src/SmartEnum` | `net10.0` |
+| `src/SmartEnum.Packaging` | `net10.0` |
+| `src/SmartEnum.Generators` | `netstandard2.0` |
+| All test projects under `tests/` | `net10.0` |
+
+SDK pin: [`global.json`](global.json) → `10.0.404`.
+
+## 4. Project inventory
+
+| Path | Responsibility |
+| --- | --- |
+| `src/SmartEnum/` | Core runtime (`SmartEnum<,>`, registry, validation exception) |
+| `src/SmartEnum.Generators/` | Incremental Roslyn source generator + diagnostics |
+| `src/SmartEnum.Packaging/` | Produces shipping nupkg; post-pack Core snupkg via `create-core-snupkg.ps1` |
+| `tests/unit/SmartEnum.Tests/` | Core unit tests |
+| `tests/generators/SmartEnum.Generators.Tests/` | Generator driver / Verify snapshot tests |
+| `tests/integration/SmartEnum.Generator.IntegrationTests/` | Real compile with Analyzer project reference |
+| `tests/integration/SmartEnum.Package.IntegrationTests/` | Packs the shipping package and consumes it from a local feed |
+
+Solution entry: [`SmartEnum.slnx`](SmartEnum.slnx).
+
+## 5. Public API and extension points
+
+**Implemented** (Core assembly):
+
+- `SmartEnum<TEnum, TValue>` — `Name`, `Value`, `Registry`, `List`, `FromName` / `FromValue`, `TryFrom*` / `Contains*`, equality operators / `IEquatable<TEnum>`
+- `SmartEnumRegistry<TEnum, TValue>` — public type; `Items`; reached via `SmartEnum<,>.Registry` ([ADR-004](docs/architecture/decisions/ADR-004-registry-public-access.md))
+- `SmartEnumValidationException`
+- `SmartEnum.Internal.ISmartEnumGenerated<TSelf>` — public generator contract (`EditorBrowsable.Never`); consumers must **not** implement it manually
+
+**Planned** (not in this repository): optional `SmartEnum.SystemTextJson` and `SmartEnum.EntityFrameworkCore` packages ([README.md](README.md)).
+
+**Deferred:** `Find*` APIs ([ADR-005](docs/architecture/decisions/ADR-005-lookup-and-equality.md)).
+
+**Rejected (this version):** Case-insensitive name lookup ([ADR-005](docs/architecture/decisions/ADR-005-lookup-and-equality.md)).
+
+## 6. Generator architecture
+
+- Incremental source generator discovers `public static readonly` instances on top-level `partial` SmartEnum domains.
+- Emits `ISmartEnumGenerated<T>` implementation; no production `ModuleInitializer` discovery.
+- Diagnostics: **SMARTENUM001**–**SMARTENUM006** (`src/SmartEnum.Generators/SmartEnumDiagnostics.cs`).
+- Nested domains rejected (**SMARTENUM006**); open generic domains unsupported.
+- Design notes: [docs/design/SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md); decision: [ADR-002](docs/architecture/decisions/ADR-002-instance-discovery.md).
+
+Native AOT / trimming: architecture is oriented toward those goals; **publish success and zero trim warnings are not claimed**.
+
+## 7. Package composition
+
+Shipping package `SmartEnum` (`1.0.0-preview.1`) includes:
+
+| Path in nupkg | Content |
+| --- | --- |
+| `lib/net10.0/SmartEnum.dll` | Core runtime |
+| `lib/net10.0/SmartEnum.xml` | XML docs |
+| `analyzers/dotnet/cs/SmartEnum.Generators.dll` | Generator |
+| `analyzers/dotnet/cs/SmartEnum.Generators.pdb` | Generator symbols |
+| `README.md` | Package readme |
+| `package-icon.png` | Package icon |
+
+Companion **`.snupkg`**: Core portable PDB at `lib/net10.0/SmartEnum.pdb` (`packageType` `SymbolsPackage`). Decision: [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md).
+
+## 8. Build, test, and pack commands
+
+From the repository root (SDK from `global.json`):
+
+```powershell
+dotnet restore SmartEnum.slnx
+dotnet build SmartEnum.slnx -c Release --no-restore
+dotnet test SmartEnum.slnx -c Release --no-build
+dotnet pack src/SmartEnum.Packaging/SmartEnum.Packaging.csproj -c Release --no-build -o ./artifacts/nuget
+```
+
+Expected outputs: `SmartEnum.1.0.0-preview.1.nupkg` and `SmartEnum.1.0.0-preview.1.snupkg`.
+Operational checklist: [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md).
+
+## 9. CI workflow and required check
+
+| Item | Value |
+| --- | --- |
+| Workflow file | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| Job / required check name | **Build and test** |
+| Triggers | `pull_request` / `push` to `main`, `workflow_dispatch` |
+| Behavior | Restore, Release build, four test projects, pack, layout smoke validation, upload NuGet artifacts |
+| Publish | **Not** performed by CI |
+
+Branch protection on `main` requires this check (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## 10. Documentation map
+
+| Document | Content |
+| --- | --- |
+| [README.md](README.md) | Overview, quick start, package status |
+| [docs/USAGE.md](docs/USAGE.md) | Consumer usage, lookup, equality, limitations |
+| [docs/design/SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) | Generator design |
+| [docs/design/REGISTRY.md](docs/design/REGISTRY.md) | Registry behavior notes |
+| [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) | Preview pack / publish checklist |
+| [docs/release/versioning-and-support.md](docs/release/versioning-and-support.md) | SemVer and support |
+| [docs/architecture/decisions/README.md](docs/architecture/decisions/README.md) | ADR index |
+
+## 11. ADR and governance locations
+
+| Path | Role |
+| --- | --- |
+| [ROADMAP.md](ROADMAP.md) | Milestone direction and status |
+| [MANIFEST.md](MANIFEST.md) | This inventory |
+| [docs/architecture/decisions/](docs/architecture/decisions/) | ADR-002 through ADR-006 (Accepted) |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting / support table |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution and PR workflow |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Conduct |
+| [MAINTAINERS.md](MAINTAINERS.md) | Maintainer |
+
+## 12. Release workflow entry points
+
+| Entry | Status |
+| --- | --- |
+| Local / CI pack path | **Implemented** — Packaging project + `ci.yml` |
+| Tag `v1.0.0-preview.1` | **Planned** (M2.10) — not created by this manifest |
+| `.github/workflows/publish-nuget.yml` | **Planned** (M2.10) — file not present yet |
+| GitHub Environment `nuget-production` | **Planned** (M2.10) — not configured in-repo |
+| GitHub Release after NuGet.org success | **Planned** (M2.10) |
+
+## 13. Security and contribution
+
+- Report vulnerabilities privately via GitHub Private Vulnerability Reporting — [SECURITY.md](SECURITY.md).
+- Contributions via Issues / Pull Requests against `main`; required CI check **Build and test** — [CONTRIBUTING.md](CONTRIBUTING.md).
+- Sole maintainer: Fatih Deniz (`@fdeniz07`) — [MAINTAINERS.md](MAINTAINERS.md).
+- License: [LICENSE](LICENSE) (MIT).
