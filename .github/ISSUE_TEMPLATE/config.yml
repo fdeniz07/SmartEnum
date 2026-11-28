@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/fdeniz07/SmartEnum/blob/main/docs/USAGE.md
+    about: Consumer usage guide (also see README and Architecture Decision Records).
+  - name: Security vulnerability
+    url: https://github.com/fdeniz07/SmartEnum/security/advisories/new
+    about: Report security issues privately. Do not open a public Issue for vulnerabilities.

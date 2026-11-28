@@ -1,0 +1,50 @@
+name: Question
+description: Ask a usage or design question after checking the documentation.
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check these documents first:
+
+        - [README.md](https://github.com/fdeniz07/SmartEnum/blob/main/README.md)
+        - [docs/USAGE.md](https://github.com/fdeniz07/SmartEnum/blob/main/docs/USAGE.md)
+        - [Architecture Decision Records](https://github.com/fdeniz07/SmartEnum/blob/main/docs/architecture/decisions/README.md)
+
+        Security vulnerabilities must not be discussed in public Issues. Use [SECURITY.md](https://github.com/fdeniz07/SmartEnum/blob/main/SECURITY.md).
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: checkboxes
+    id: docs-checked
+    attributes:
+      label: Documentation already checked
+      description: Select every document you reviewed before opening this Issue.
+      options:
+        - label: README.md
+          required: false
+        - label: docs/USAGE.md
+          required: false
+        - label: Architecture Decision Records (docs/architecture/decisions)
+          required: false
+  - type: dropdown
+    id: docs-confirm
+    attributes:
+      label: Documentation review confirmation
+      description: Confirm that you looked for an answer in the project docs before asking.
+      options:
+        - I reviewed the docs listed above
+        - I could not find the answer and need maintainer guidance
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Optional code snippets, versions, or links.
+    validations:
+      required: false
