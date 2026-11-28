@@ -137,10 +137,18 @@ Branch protection on `main` requires this check (see [CONTRIBUTING.md](CONTRIBUT
 | Entry | Status |
 | --- | --- |
 | Local / CI pack path | **Implemented** — Packaging project + `ci.yml` |
-| Tag `v1.0.0-preview.1` | **Planned** (M2.10) — not created by this manifest |
-| `.github/workflows/publish-nuget.yml` | **Planned** (M2.10) — file not present yet |
-| GitHub Environment `nuget-production` | **Planned** (M2.10) — not configured in-repo |
-| GitHub Release after NuGet.org success | **Planned** (M2.10) |
+| Publish workflow | **Implemented** — [`.github/workflows/publish-nuget.yml`](.github/workflows/publish-nuget.yml) (tag `v1.0.0-preview.1` only; actions pinned to full commit SHAs) |
+| Package identity for publish | `SmartEnum` / `1.0.0-preview.1` — Packaging.csproj is version source of truth; workflow validates tag ↔ Version |
+| Authentication | NuGet Trusted Publishing / GitHub OIDC via pinned `NuGet/login` (`v1.2.0` SHA); Environment secret `NUGET_USER` (profile name, not email) |
+| Artifact integrity | SHA-256 + exact three-file set (`nupkg`, `snupkg`, `SHA256SUMS.txt`) on publish and release jobs; nupkg push uses `--no-symbols`, snupkg is a separate second push |
+| Partial publish ops | [docs/release/partial-nuget-publish-runbook.md](docs/release/partial-nuget-publish-runbook.md) |
+| Tag `v1.0.0-preview.1` | **Not created** — publish trigger only; do not invent a tag in docs as existing |
+| GitHub Environment `nuget-production` | **Not verified configured** (configure **before** first tag; required for publish job) |
+| NuGet Trusted Publishing policy | **Not verified configured** (manual nuget.org step) |
+| NuGet.org `1.0.0-preview.1` | **Not published** |
+| GitHub Release after NuGet.org success | **Workflow implemented**; release runs only after publish job success — no release until a real publish |
+
+Native AOT / trimming validation is a **separate** milestone and is not a gate of this preview publish workflow.
 
 ## 13. Security and contribution
 
