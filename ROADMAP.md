@@ -51,16 +51,22 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 
 | Field | Value |
 | --- | --- |
-| Status | **Planned — design approved, implementation pending** |
+| Status | **Partial — workflow implemented; settings and publication pending** |
 | Target package | `SmartEnum` `1.0.0-preview.1` ([Packaging.csproj](src/SmartEnum.Packaging/SmartEnum.Packaging.csproj)) |
-| Intended git tag | `v1.0.0-preview.1` |
+| Git tag | `v1.0.0-preview.1` (**not created yet**) |
 | Authentication | NuGet Trusted Publishing / GitHub OIDC |
-| Intended workflow | `.github/workflows/publish-nuget.yml` (not in repository yet) |
-| Intended Environment | `nuget-production` (not configured yet) |
+| Workflow | [`.github/workflows/publish-nuget.yml`](.github/workflows/publish-nuget.yml) (**Implemented** in-repo) |
+| GitHub Environment | `nuget-production` (**not verified configured** in repository settings) |
+| Trusted Publishing policy | **not verified configured** on nuget.org |
+| NuGet.org publication | **Not published** — no `1.0.0-preview.1` release claimed from this repository yet |
 
-**Scope (approved design):** controlled first publication of `1.0.0-preview.1` to NuGet.org, then a GitHub Release only after successful NuGet publication. Native AOT / trimming validation is **out of scope** for M2.10.
+**Scope:** controlled first publication of `1.0.0-preview.1` to NuGet.org, then a GitHub Release only after successful NuGet publication. Native AOT / trimming validation is **out of scope** for M2.10.
 
-**Acceptance criteria (M2.10):**
+**Implemented in-repo (workflow):** tag-gated validate → Environment-gated OIDC publish → GitHub Release jobs; third-party actions pinned to full commit SHAs (artifact actions on Node.js 24: upload-artifact v6 / download-artifact v7); SHA-256 + exact artifact-set checks on publish and release jobs; two-command publish (`nupkg` with `--no-symbols`, then `snupkg`); hard-fail on duplicate version (`--skip-duplicate` forbidden). Partial nupkg/snupkg failure procedure: [docs/release/partial-nuget-publish-runbook.md](docs/release/partial-nuget-publish-runbook.md).
+
+**Still manual (outside git):** create Environment `nuget-production` **before any tag** (required reviewer `@fdeniz07`, prevent self-review disabled, admin bypass disabled, tag restriction)—do not allow GitHub to auto-create an unprotected Environment; add Environment secret `NUGET_USER`; create NuGet.org Trusted Publishing policy for owner/repo/`publish-nuget.yml`/`nuget-production`; create and push tag `v1.0.0-preview.1` only after PO authorization.
+
+**Acceptance criteria (M2.10) — incomplete until publication:**
 
 - Tag `v1.0.0-preview.1` matches package version `1.0.0-preview.1`.
 - Pre-publish validation (build, tests, pack, package integrity) succeeds.
@@ -98,7 +104,7 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 | Version string duplication | **Partial** | `1.0.0-preview.1` appears in Packaging.csproj, `create-core-snupkg.ps1`, package IT fixture, and `.github/workflows/ci.yml`. Canonical shipping version is Packaging.csproj; centralization is not done yet. |
 | Stale “provisional packaging” wording | **Partial** | [SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) / [ADR-002](docs/architecture/decisions/ADR-002-instance-discovery.md) still describe packaging topology as provisional; [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md) is **Accepted** and implemented. |
 | Stale ADR-003 provisional lookup note | **Partial** | [ADR-003](docs/architecture/decisions/ADR-003-smart-enum-registry-validation.md) provisional section still mentions public lookup helpers; those APIs are **Implemented** per ADR-005. |
-| NuGet.org publication | **Planned** | Packaging and CI pack exist; public feed publish has not been performed from this repository ([nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md)). |
+| NuGet.org publication | **Partial** | Publish workflow implemented ([publish-nuget.yml](.github/workflows/publish-nuget.yml)); Environment / Trusted Publishing / tag / actual feed publish still pending ([nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md); [partial-nuget-publish-runbook.md](docs/release/partial-nuget-publish-runbook.md)). |
 | Nested SmartEnum domains | **Unsupported (SMARTENUM006)** | Nested domains are rejected by the generator; no source is emitted ([README.md](README.md), [USAGE.md](docs/USAGE.md)). |
 | Open-generic domains | Unsupported | Not supported today ([README.md](README.md), [USAGE.md](docs/USAGE.md)). |
 
