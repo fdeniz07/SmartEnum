@@ -192,9 +192,17 @@ SmartEnum/
 | --- | --- |
 | [docs/USAGE.md](docs/USAGE.md) | Consumer usage, lookup, equality, limitations |
 | [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) | Preview pack / symbol validation checklist |
+| [docs/release/versioning-and-support.md](docs/release/versioning-and-support.md) | SemVer and support expectations |
 | [docs/design/SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) | Generator design and diagnostics |
 | [docs/architecture/decisions/README.md](docs/architecture/decisions/README.md) | Accepted ADRs |
 | [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md) | Single NuGet package distribution |
+
+## Contributing
+
+- [Contributing guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
+- [Maintainers](MAINTAINERS.md)
 
 ## License
 
