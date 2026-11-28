@@ -196,6 +196,8 @@ SmartEnum/
 | [docs/design/SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) | Generator design and diagnostics |
 | [docs/architecture/decisions/README.md](docs/architecture/decisions/README.md) | Accepted ADRs |
 | [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md) | Single NuGet package distribution |
+| [ROADMAP.md](ROADMAP.md) | Milestone plan and status |
+| [MANIFEST.md](MANIFEST.md) | Repository technical inventory |
 
 ## Contributing
 
