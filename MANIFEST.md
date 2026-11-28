@@ -143,10 +143,10 @@ Branch protection on `main` requires this check (see [CONTRIBUTING.md](CONTRIBUT
 | Artifact integrity | SHA-256 + exact three-file set (`nupkg`, `snupkg`, `SHA256SUMS.txt`) on publish and release jobs; nupkg push uses `--no-symbols`, snupkg is a separate second push |
 | Partial publish ops | [docs/release/partial-nuget-publish-runbook.md](docs/release/partial-nuget-publish-runbook.md) |
 | Tag `v1.0.0-preview.1` | **Not created** — publish trigger only; do not invent a tag in docs as existing |
-| GitHub Environment `nuget-production` | **Not verified configured** (configure **before** first tag; required for publish job) |
-| NuGet Trusted Publishing policy | **Not verified configured** (manual nuget.org step) |
+| GitHub Environment `nuget-production` | **Configured** (maintainer-confirmed via GitHub UI) — required reviewer `@fdeniz07`; prevent self-review disabled; admin bypass disabled; wait timer disabled; deployment tag restriction `v1.0.0-preview.1`; secret `NUGET_USER` exists (NuGet.org profile username, not an API key; value not independently validated here) |
+| NuGet Trusted Publishing policy | **Configured / Active** (maintainer-confirmed via GitHub UI) — `SmartEnumPolicy`; owner `fdeniz07`; package scope `SmartEnum`; GitHub Actions; repo `fdeniz07/SmartEnum`; workflow `publish-nuget.yml`; environment `nuget-production` |
 | NuGet.org `1.0.0-preview.1` | **Not published** |
-| GitHub Release after NuGet.org success | **Workflow implemented**; release runs only after publish job success — no release until a real publish |
+| GitHub Release after NuGet.org success | **Workflow implemented**; release runs only after both nupkg and snupkg pushes succeed — **no release created yet** |
 
 Native AOT / trimming validation is a **separate** milestone and is not a gate of this preview publish workflow.
 

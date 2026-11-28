@@ -1,7 +1,25 @@
 # NuGet preview release checklist
 
 Checklist for preparing the **`SmartEnum`** preview package (`1.0.0-preview.1`).
+
 This document does **not** claim the package is published on NuGet.org.
+Completing local or CI validation items below is **not** a public feed publish.
+
+Related: [`.github/workflows/publish-nuget.yml`](../../.github/workflows/publish-nuget.yml),
+[partial-nuget-publish-runbook.md](partial-nuget-publish-runbook.md),
+[versioning-and-support.md](versioning-and-support.md).
+
+## Release identity
+
+| Field | Value |
+| --- | --- |
+| Package ID | `SmartEnum` |
+| Version | `1.0.0-preview.1` |
+| Git tag (publish trigger) | `v1.0.0-preview.1` |
+| Workflow | `.github/workflows/publish-nuget.yml` |
+| Trigger | Exact tag push only (`v1.0.0-preview.1`) — no branch push, PR, or `workflow_dispatch` publish path |
+| GitHub Environment | `nuget-production` (required for the publish job; environment approval applies there) |
+| Canonical version source | `src/SmartEnum.Packaging/SmartEnum.Packaging.csproj` |
 
 ## Version control
 
@@ -9,6 +27,7 @@ This document does **not** claim the package is published on NuGet.org.
 - [ ] `Version` is `1.0.0-preview.1` (unchanged for this preview).
 - [ ] Working tree matches the intended release commit; no unrelated local edits.
 - [ ] `git diff --check` is clean.
+- [ ] Intended tag commit is on protected `main` history (workflow enforces ancestry at publish time).
 
 ## Package metadata
 
@@ -38,6 +57,8 @@ Expected outputs:
 
 - `artifacts/nuget/SmartEnum.1.0.0-preview.1.nupkg`
 - `artifacts/nuget/SmartEnum.1.0.0-preview.1.snupkg`
+
+Local pack and CI pack artifacts are for validation only. They are **not** a NuGet.org publication.
 
 ## nupkg validation
 
@@ -76,24 +97,57 @@ Must **not** contain:
 - [ ] `dotnet test tests/integration/SmartEnum.Package.IntegrationTests/SmartEnum.Package.IntegrationTests.csproj -c Release`
   (includes R3 consumer restore isolation and package archive layout asserts)
 
-## NuGet.org pre-check (future publish only)
+## Publish workflow (implemented)
 
-Do **not** publish from this checklist until an explicit publish milestone says so.
+The in-repo workflow [`.github/workflows/publish-nuget.yml`](../../.github/workflows/publish-nuget.yml) performs:
 
-- [ ] Package id / version conflict check on NuGet.org
+1. **validate** — build, tests, pack, package layout checks, SHA-256 checksums, upload exact artifact set (`nupkg`, `snupkg`, `SHA256SUMS.txt`).
+2. **publish** — Environment `nuget-production`; OIDC (`id-token: write`); download + re-verify exact artifact set and checksums; push `.nupkg` with `--no-symbols`, then push `.snupkg` separately; `--skip-duplicate` is forbidden.
+3. **github-release** — runs only after **both** pushes succeed (`needs: publish`); attaches the same verified `.nupkg` and `.snupkg`.
+
+Tagged commit must be an ancestor of `origin/main`. Tag name must be exactly `v1.0.0-preview.1` and must match Packaging `Version` `1.0.0-preview.1`.
+
+Default CI (`.github/workflows/ci.yml`) may pack and upload build artifacts for review; that path does **not** publish to NuGet.org.
+
+Partial nupkg/snupkg failure recovery: [partial-nuget-publish-runbook.md](partial-nuget-publish-runbook.md).
+Pushes are **not** transactional; there is **no** automatic rollback.
+
+## Authentication and Trusted Publishing (configured)
+
+Authentication method is **decided**: NuGet Trusted Publishing via GitHub Actions OIDC.
+A long-lived NuGet API key is **not** stored in the repository.
+
+| Field | Value |
+| --- | --- |
+| Policy name | `SmartEnumPolicy` |
+| Package scope | `SmartEnum` |
+| Provider | GitHub Actions |
+| Repository | `fdeniz07/SmartEnum` |
+| Workflow filename | `publish-nuget.yml` |
+| GitHub Environment | `nuget-production` |
+| Environment secret | `NUGET_USER` — NuGet.org **profile username** (not email, not an API key) |
+| Login action | `NuGet/login` (OIDC → temporary API key for the publish job only) |
+
+Checklist before authorizing a tag / publish attempt:
+
+- [ ] Environment `nuget-production` protections and reviewers are as intended
+- [ ] `NUGET_USER` is set on `nuget-production` to the correct NuGet.org profile username
+- [ ] Trusted Publishing policy `SmartEnumPolicy` still matches owner/repo/`publish-nuget.yml`/`nuget-production` / package `SmartEnum`
+- [ ] No long-lived NuGet API key has been introduced into repository secrets or files
+
+## NuGet.org pre-check (before authorizing public publish)
+
+Do **not** create tag `v1.0.0-preview.1` or treat this checklist as authorization to publish until Product Owner approval.
+
+- [ ] Package id / version conflict check on NuGet.org for `SmartEnum` / `1.0.0-preview.1`
 - [ ] Metadata and README review for public consumers
 - [ ] Icon and license expression review
-- [ ] Symbol package pairing (`.nupkg` + `.snupkg`) confirmed
-- [ ] SourceLink navigation smoke-tested in an IDE against a published symbol package
-
-## API key / trusted publishing (future)
-
-- [ ] Decide between NuGet.org API key and Trusted Publishing (OIDC)
-- [ ] Store secrets only in GitHub Actions secrets / environment protection—never in the repo
-- [ ] Restrict publish workflow to `main` tags or a manual `workflow_dispatch` with environment approval
-- [ ] No publish step in the default CI path until authorized
+- [ ] Symbol package pairing (`.nupkg` + `.snupkg`) confirmed on the validated artifacts
+- [ ] Plan for post-publish SourceLink navigation smoke-test in an IDE against the published symbol package
+- [ ] Operators have read [partial-nuget-publish-runbook.md](partial-nuget-publish-runbook.md) (partial-failure / no `--skip-duplicate` behavior)
 
 ## Publication status for this preview
 
 **`SmartEnum` `1.0.0-preview.1` is not published to NuGet.org from this repository yet.**
-CI may pack and upload build artifacts for review; that is not a public feed publish.
+
+Local validation, CI pack, and the presence of the publish workflow / Trusted Publishing configuration do **not** constitute a public feed release.
