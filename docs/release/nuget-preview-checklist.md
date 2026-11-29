@@ -2,8 +2,8 @@
 
 Checklist for preparing the **`SmartEnum`** preview package (`1.0.0-preview.1`).
 
-This document does **not** claim the package is published on NuGet.org.
-Completing local or CI validation items below is **not** a public feed publish.
+This checklist records both pre-publish validation and post-publish verification for `1.0.0-preview.1`.
+Completing local or CI validation items alone is **not** a public feed publish.
 
 Related: [`.github/workflows/publish-nuget.yml`](../../.github/workflows/publish-nuget.yml),
 [partial-nuget-publish-runbook.md](partial-nuget-publish-runbook.md),
@@ -137,7 +137,7 @@ Checklist before authorizing a tag / publish attempt:
 
 ## NuGet.org pre-check (before authorizing public publish)
 
-Do **not** create tag `v1.0.0-preview.1` or treat this checklist as authorization to publish until Product Owner approval.
+Historical note: for this preview, Product Owner authorization was required before creating tag `v1.0.0-preview.1` and initiating publication.
 
 - [ ] Package id / version conflict check on NuGet.org for `SmartEnum` / `1.0.0-preview.1`
 - [ ] Metadata and README review for public consumers
@@ -148,6 +148,13 @@ Do **not** create tag `v1.0.0-preview.1` or treat this checklist as authorizatio
 
 ## Publication status for this preview
 
-**`SmartEnum` `1.0.0-preview.1` is not published to NuGet.org from this repository yet.**
+**`SmartEnum` `1.0.0-preview.1` is published to NuGet.org:** [package page](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1).
 
-Local validation, CI pack, and the presence of the publish workflow / Trusted Publishing configuration do **not** constitute a public feed release.
+Publish evidence for this preview:
+
+- Tag: `v1.0.0-preview.1`
+- Workflow run: `46218983224` (attempt 2), successful validate/publish/release jobs
+- GitHub Release: [v1.0.0-preview.1](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1)
+- SourceLink IDE navigation and symbol loading verified after publication
+
+Native AOT / trimming validation remains a separate milestone and is not claimed by this publication.

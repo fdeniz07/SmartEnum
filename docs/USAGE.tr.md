@@ -14,7 +14,7 @@ Tek bir paket referansı ekleyin. Paket Core runtime’ı, XML dokümantasyonu, 
 <PackageReference Include="SmartEnum" Version="1.0.0-preview.1" />
 ```
 
-> **Yayımlama uyarısı:** Önizleme paketleme bu depoda uygulanmıştır (`1.0.0-preview.1`). Bu belge, paketin halihazırda NuGet.org’da olduğunu **iddia etmez**. Paketlenmiş nupkg’yi barındıran bir feed kullanın veya aşağıda gösterildiği gibi yerel paketleyin. Katkı kontrol listesi: [release/nuget-preview-checklist.md](release/nuget-preview-checklist.md).
+> **Yayımlama uyarısı:** Önizleme `1.0.0-preview.1`, NuGet.org’da yayımlanmıştır: [SmartEnum 1.0.0-preview.1](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1). Eşleşen GitHub Release: [v1.0.0-preview.1](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1). Bu sürüm hâlâ bir önizleme sürümüdür; kararlı API ve Native AOT / trimming doğrulaması iddiası yoktur. Katkı kontrol listesi: [release/nuget-preview-checklist.md](release/nuget-preview-checklist.md).
 
 ### Yerel bir feed’den paketleyip tüketme
 

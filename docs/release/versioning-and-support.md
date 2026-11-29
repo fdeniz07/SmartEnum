@@ -24,7 +24,7 @@ While the package version includes a prerelease label such as `preview`:
 - Intentional breaking changes should still be called out in the Pull Request and release notes when a new preview is cut.
 - Consumers should pin exact preview versions and expect churn.
 
-The current preview identifier targeted by this repository’s packaging work is `1.0.0-preview.1`. This document does **not** claim the package is published on NuGet.org.
+The current preview identifier targeted by this repository’s packaging work is `1.0.0-preview.1`, published on NuGet.org: [SmartEnum 1.0.0-preview.1](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1).
 
 ## Stable releases
 

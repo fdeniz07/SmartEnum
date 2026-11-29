@@ -14,7 +14,7 @@ Add a single package reference. The package contains the Core runtime, XML docs,
 <PackageReference Include="SmartEnum" Version="1.0.0-preview.1" />
 ```
 
-> **Publication caveat:** Preview packaging is implemented in this repository (`1.0.0-preview.1`). This document does **not** claim the package is already on NuGet.org. Use a feed that hosts the packed nupkg, or pack locally as shown below. Contributor checklist: [release/nuget-preview-checklist.md](release/nuget-preview-checklist.md).
+> **Publication caveat:** Preview `1.0.0-preview.1` is published on NuGet.org: [SmartEnum 1.0.0-preview.1](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1). The matching GitHub Release is [v1.0.0-preview.1](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1). This remains a preview release; stable API and Native AOT / trimming validation are not claimed. Contributor checklist: [release/nuget-preview-checklist.md](release/nuget-preview-checklist.md).
 
 ### Pack and consume from a local feed
 
