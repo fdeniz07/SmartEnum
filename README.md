@@ -4,6 +4,8 @@
 
 # SmartEnum
 
+English | [Türkçe](README.tr.md)
+
 **Lightweight Smart Enum for .NET**
 
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/)
@@ -176,13 +178,19 @@ SmartEnum/
 │       └── SmartEnum.Package.IntegrationTests/
 ├── docs/
 │   ├── USAGE.md
+│   ├── USAGE.tr.md
 │   ├── release/nuget-preview-checklist.md
-│   ├── architecture/decisions/            # ADRs (including ADR-006)
-│   └── design/SOURCE_GENERATOR.md
+│   ├── architecture/decisions/            # ADRs (including ADR-006) + .tr.md counterparts
+│   └── design/
+│       ├── SOURCE_GENERATOR.md
+│       ├── SOURCE_GENERATOR.tr.md
+│       ├── REGISTRY.md
+│       └── REGISTRY.tr.md
 ├── .github/workflows/ci.yml
 ├── global.json
 ├── LICENSE
 ├── README.md
+├── README.tr.md
 └── SmartEnum.slnx
 ```
 

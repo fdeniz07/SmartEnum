@@ -113,9 +113,13 @@ Branch protection on `main` requires this check (see [CONTRIBUTING.md](CONTRIBUT
 | Document | Content |
 | --- | --- |
 | [README.md](README.md) | Overview, quick start, package status |
+| [README.tr.md](README.tr.md) | Turkish counterpart of [README.md](README.md) |
 | [docs/USAGE.md](docs/USAGE.md) | Consumer usage, lookup, equality, limitations |
+| [docs/USAGE.tr.md](docs/USAGE.tr.md) | Turkish counterpart of [docs/USAGE.md](docs/USAGE.md) |
 | [docs/design/SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) | Generator design |
+| [docs/design/SOURCE_GENERATOR.tr.md](docs/design/SOURCE_GENERATOR.tr.md) | Turkish counterpart of [docs/design/SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) |
 | [docs/design/REGISTRY.md](docs/design/REGISTRY.md) | Registry behavior notes |
+| [docs/design/REGISTRY.tr.md](docs/design/REGISTRY.tr.md) | Turkish counterpart of [docs/design/REGISTRY.md](docs/design/REGISTRY.md) |
 | [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) | Preview pack / publish checklist |
 | [docs/release/versioning-and-support.md](docs/release/versioning-and-support.md) | SemVer and support |
 | [docs/architecture/decisions/README.md](docs/architecture/decisions/README.md) | ADR index |
@@ -127,8 +131,14 @@ Branch protection on `main` requires this check (see [CONTRIBUTING.md](CONTRIBUT
 | [ROADMAP.md](ROADMAP.md) | Milestone direction and status |
 | [MANIFEST.md](MANIFEST.md) | This inventory |
 | [docs/architecture/decisions/](docs/architecture/decisions/) | ADR-002 through ADR-006 (Accepted) |
+| [docs/architecture/decisions/ADR-002-instance-discovery.tr.md](docs/architecture/decisions/ADR-002-instance-discovery.tr.md) | Turkish counterpart of [ADR-002](docs/architecture/decisions/ADR-002-instance-discovery.md) |
+| [docs/architecture/decisions/ADR-003-smart-enum-registry-validation.tr.md](docs/architecture/decisions/ADR-003-smart-enum-registry-validation.tr.md) | Turkish counterpart of [ADR-003](docs/architecture/decisions/ADR-003-smart-enum-registry-validation.md) |
+| [docs/architecture/decisions/ADR-004-registry-public-access.tr.md](docs/architecture/decisions/ADR-004-registry-public-access.tr.md) | Turkish counterpart of [ADR-004](docs/architecture/decisions/ADR-004-registry-public-access.md) |
+| [docs/architecture/decisions/ADR-005-lookup-and-equality.tr.md](docs/architecture/decisions/ADR-005-lookup-and-equality.tr.md) | Turkish counterpart of [ADR-005](docs/architecture/decisions/ADR-005-lookup-and-equality.md) |
+| [docs/architecture/decisions/ADR-006-single-nuget-package-distribution.tr.md](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.tr.md) | Turkish counterpart of [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md) |
 | [SECURITY.md](SECURITY.md) | Vulnerability reporting / support table |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution and PR workflow |
+| [CONTRIBUTING.tr.md](CONTRIBUTING.tr.md) | Turkish counterpart of [CONTRIBUTING.md](CONTRIBUTING.md) |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Conduct |
 | [MAINTAINERS.md](MAINTAINERS.md) | Maintainer |
 
