@@ -30,7 +30,7 @@ If GitHub repository settings change later, the maintainer is responsible for ke
 
 There is **no** long-term support (LTS) commitment.
 
-Preview packages are not claimed to be published on NuGet.org solely by this policy. Packaging and publication process notes live in [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md). Versioning expectations are described in [docs/release/versioning-and-support.md](docs/release/versioning-and-support.md).
+This policy does not authorize publication by itself. Packaging/publication process notes live in [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md). Versioning expectations are described in [docs/release/versioning-and-support.md](docs/release/versioning-and-support.md).
 
 ## Security updates
 

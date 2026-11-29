@@ -15,7 +15,7 @@ SmartEnum is a lightweight Smart Enum library for .NET: named, typed values with
 | Core restore id (not shipping) | `SmartEnum.Core` (`IsPackable=false`) | [`src/SmartEnum/SmartEnum.csproj`](src/SmartEnum/SmartEnum.csproj) |
 | Generator packable | `false` | [`src/SmartEnum.Generators/SmartEnum.Generators.csproj`](src/SmartEnum.Generators/SmartEnum.Generators.csproj) |
 
-**Publication:** Preview packaging is implemented in-repo. This manifest does **not** claim the package is published on NuGet.org. See [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) and [ROADMAP.md](ROADMAP.md) (M2.10).
+**Publication:** Preview packaging is implemented in-repo and `SmartEnum` `1.0.0-preview.1` is published on NuGet.org: [NuGet package page](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1). See [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) and [ROADMAP.md](ROADMAP.md) (M2.10).
 
 ## 3. Supported target frameworks
 
@@ -152,11 +152,11 @@ Branch protection on `main` requires this check (see [CONTRIBUTING.md](CONTRIBUT
 | Authentication | NuGet Trusted Publishing / GitHub OIDC via pinned `NuGet/login` (`v1.2.0` SHA); Environment secret `NUGET_USER` (profile name, not email) |
 | Artifact integrity | SHA-256 + exact three-file set (`nupkg`, `snupkg`, `SHA256SUMS.txt`) on publish and release jobs; nupkg push uses `--no-symbols`, snupkg is a separate second push |
 | Partial publish ops | [docs/release/partial-nuget-publish-runbook.md](docs/release/partial-nuget-publish-runbook.md) |
-| Tag `v1.0.0-preview.1` | **Not created** — publish trigger only; do not invent a tag in docs as existing |
+| Tag `v1.0.0-preview.1` | **Created** — publish trigger used |
 | GitHub Environment `nuget-production` | **Configured** (maintainer-confirmed via GitHub UI) — required reviewer `@fdeniz07`; prevent self-review disabled; admin bypass disabled; wait timer disabled; deployment tag restriction `v1.0.0-preview.1`; secret `NUGET_USER` exists (NuGet.org profile username, not an API key; value not independently validated here) |
 | NuGet Trusted Publishing policy | **Configured / Active** (maintainer-confirmed via GitHub UI) — `SmartEnumPolicy`; owner `fdeniz07`; package scope `SmartEnum`; GitHub Actions; repo `fdeniz07/SmartEnum`; workflow `publish-nuget.yml`; environment `nuget-production` |
-| NuGet.org `1.0.0-preview.1` | **Not published** |
-| GitHub Release after NuGet.org success | **Workflow implemented**; release runs only after both nupkg and snupkg pushes succeed — **no release created yet** |
+| NuGet.org `1.0.0-preview.1` | **Published** — [package page](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1) |
+| GitHub Release after NuGet.org success | **Created** — [release `v1.0.0-preview.1`](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1) |
 
 Native AOT / trimming validation is a **separate** milestone and is not a gate of this preview publish workflow.
 

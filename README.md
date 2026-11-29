@@ -44,9 +44,9 @@ Core portable symbols ship in a companion **`.snupkg`** as `lib/net10.0/SmartEnu
 
 There is **no** separately distributed `SmartEnum.Generators` package. One `PackageReference` to `SmartEnum` restores both the runtime types and the analyzer.
 
-> **Publication status:** The package layout is implemented in this repository (preview version `1.0.0-preview.1`). It is **not** claimed to be published on NuGet.org from this documentation. Until a public feed listing is available, build from source or consume a locally packed nupkg. Preview release checklist: [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md).
+> **Publication status:** Preview `1.0.0-preview.1` is published on NuGet.org: [SmartEnum 1.0.0-preview.1](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1). The GitHub Release is available at [v1.0.0-preview.1](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1). This remains a preview release; stable API and Native AOT / trimming validation are not claimed in this documentation. Operational checklist: [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md).
 
-Intended consumer reference (when the package is available on your feed):
+Intended consumer reference:
 
 ```xml
 <PackageReference Include="SmartEnum" Version="1.0.0-preview.1" />

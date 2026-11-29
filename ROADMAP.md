@@ -51,15 +51,15 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 
 | Field | Value |
 | --- | --- |
-| Status | **Partial — workflow implemented; Environment and Trusted Publishing configured; tag and publication pending** |
+| Status | **Implemented — preview publication completed** |
 | Target package | `SmartEnum` `1.0.0-preview.1` ([Packaging.csproj](src/SmartEnum.Packaging/SmartEnum.Packaging.csproj)) |
-| Git tag | `v1.0.0-preview.1` (**not created yet**) |
+| Git tag | `v1.0.0-preview.1` (**created**) |
 | Authentication | NuGet Trusted Publishing / GitHub OIDC |
 | Workflow | [`.github/workflows/publish-nuget.yml`](.github/workflows/publish-nuget.yml) (**Implemented** on `main`; exact tag `v1.0.0-preview.1`) |
 | GitHub Environment | `nuget-production` (**Configured** — maintainer-confirmed via GitHub UI; not independently re-verified via repository/API access in this doc update) |
 | Trusted Publishing policy | `SmartEnumPolicy` (**Active / Configured** — maintainer-confirmed via GitHub UI; package scope `SmartEnum`; provider GitHub Actions; repo `fdeniz07/SmartEnum`; workflow `publish-nuget.yml`; environment `nuget-production`) |
-| NuGet.org publication | **Not published** — no `1.0.0-preview.1` release claimed from this repository yet |
-| GitHub Release | **Not created** — workflow creates a release only after both nupkg and snupkg pushes succeed |
+| NuGet.org publication | **Published** — [`SmartEnum` `1.0.0-preview.1`](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1) |
+| GitHub Release | **Created** — [`v1.0.0-preview.1`](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1) |
 
 **Scope:** controlled first publication of `1.0.0-preview.1` to NuGet.org, then a GitHub Release only after successful NuGet publication. Native AOT / trimming validation is **out of scope** for M2.10.
 
@@ -67,18 +67,19 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 
 **Configuration completed (outside git; maintainer-confirmed via GitHub UI):** Environment `nuget-production` — required reviewer `@fdeniz07`; prevent self-review disabled; administrator bypass disabled; wait timer disabled; deployment restricted to exact tag `v1.0.0-preview.1`; Environment secret `NUGET_USER` exists (NuGet.org profile username, not an API key; secret value is not exposed or independently validated here). NuGet Trusted Publishing policy `SmartEnumPolicy` is Active for owner `fdeniz07`, package `SmartEnum`, GitHub Actions, repository `fdeniz07/SmartEnum`, workflow `publish-nuget.yml`, environment `nuget-production`.
 
-**Still manual:** create and push tag `v1.0.0-preview.1` only after explicit Product Owner authorization to initiate the public preview publication workflow. Actual NuGet.org publication and GitHub Release have **not** been performed.
+**Executed:** tag `v1.0.0-preview.1` was created and pushed, publish workflow `46218983224` (attempt 2) completed successfully, NuGet.org publication completed, and GitHub Release was created.
 
-**Acceptance criteria (M2.10) — incomplete until publication:**
+**Acceptance criteria (M2.10) — completed:**
 
 - Tag `v1.0.0-preview.1` matches package version `1.0.0-preview.1`.
-- Pre-publish validation (build, tests, pack, package integrity) succeeds.
-- Publishing uses Trusted Publishing (OIDC); no long-lived NuGet API key in the repository.
-- Environment `nuget-production` requires approval by `@fdeniz07`; prevent self-review disabled; admin bypass disabled.
-- Duplicate version push fails hard (no silent skip).
-- `SmartEnum` `1.0.0-preview.1` (nupkg + snupkg) appears on NuGet.org.
-- GitHub Release for `v1.0.0-preview.1` is created only after NuGet success.
-- User-facing docs reflect published preview status without claiming stable or AOT support.
+- Pre-publish validation (build, tests, pack, package integrity) succeeded.
+- Publishing used Trusted Publishing (OIDC); no long-lived NuGet API key in the repository.
+- Environment `nuget-production` approval gate was used for publish.
+- Duplicate version push remains hard-fail (`--skip-duplicate` forbidden).
+- `SmartEnum` `1.0.0-preview.1` (nupkg + snupkg) is available on NuGet.org.
+- GitHub Release for `v1.0.0-preview.1` was created after successful publish.
+- SourceLink IDE smoke test and symbol loading were verified after publication.
+- Native AOT / trimming validation remains a separate milestone and is not claimed by this preview.
 
 ## Planned milestones
 
@@ -107,7 +108,7 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 | Version string duplication | **Partial** | `1.0.0-preview.1` appears in Packaging.csproj, `create-core-snupkg.ps1`, package IT fixture, and `.github/workflows/ci.yml`. Canonical shipping version is Packaging.csproj; centralization is not done yet. |
 | Stale “provisional packaging” wording | **Partial** | [SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) / [ADR-002](docs/architecture/decisions/ADR-002-instance-discovery.md) still describe packaging topology as provisional; [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md) is **Accepted** and implemented. |
 | Stale ADR-003 provisional lookup note | **Partial** | [ADR-003](docs/architecture/decisions/ADR-003-smart-enum-registry-validation.md) provisional section still mentions public lookup helpers; those APIs are **Implemented** per ADR-005. |
-| NuGet.org publication | **Partial** | Publish workflow implemented ([publish-nuget.yml](.github/workflows/publish-nuget.yml)); Environment `nuget-production` and Trusted Publishing policy `SmartEnumPolicy` configured (maintainer-confirmed); tag `v1.0.0-preview.1` / NuGet.org feed publish / GitHub Release still pending ([nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md); [partial-nuget-publish-runbook.md](docs/release/partial-nuget-publish-runbook.md)). |
+| NuGet.org publication | **Implemented** | Workflow run `46218983224` (attempt 2) published `SmartEnum` `1.0.0-preview.1` (nupkg + snupkg) and created [GitHub Release `v1.0.0-preview.1`](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1). |
 | Nested SmartEnum domains | **Unsupported (SMARTENUM006)** | Nested domains are rejected by the generator; no source is emitted ([README.md](README.md), [USAGE.md](docs/USAGE.md)). |
 | Open-generic domains | Unsupported | Not supported today ([README.md](README.md), [USAGE.md](docs/USAGE.md)). |
 
