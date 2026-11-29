@@ -1,5 +1,7 @@
 # SmartEnum — Usage
 
+English | [Türkçe](USAGE.tr.md)
+
 Consumer guide for the implemented Core API and the Source Generator shipped in the **`SmartEnum`** NuGet package.
 
 Examples align with `tests/integration/SmartEnum.Generator.IntegrationTests` and the isolated package consumer covered by `tests/integration/SmartEnum.Package.IntegrationTests`.
