@@ -100,11 +100,13 @@ Kurallar:
 
 ## Geçici (henüz ürün politikası olarak kabul edilmedi)
 
-- Doğrulanmış enumeration ötesinde public lookup yardımcıları (`FromName` / `FromValue`).
 - Ayrı bir doğrulama exception’ı ötesindeki exception hiyerarşisi.
 - Boş alan için boş `GetInstances()` gövdesinin hâlâ üretilip üretilmeyeceği (uygulama SMARTENUM005 bildirirken üretebilir; derleme yine fail eder).
+
+Public lookup yardımcıları (`FromName` / `FromValue` ve ilgili lookup API’leri) **geçici değildir**. Bunlar daha sonra [ADR-005](ADR-005-lookup-and-equality.tr.md) altında kabul edilip uygulanmıştır.
 
 ## Referanslar
 
 - ADR-002 Örnek Keşfi
+- [ADR-005](ADR-005-lookup-and-equality.tr.md) — Lookup ve Equality API (Kabul edildi)
 - Milestone 1.2 uygulama notları (yayınlandığında PR açıklaması)

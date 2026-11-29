@@ -56,7 +56,7 @@ Derleme zamanı keşif:
 - doğruluk kontrollerini build’e taşır,
 - deterministik üretilmiş kaynak sağlar,
 - runtime tip taramasından kaçınır,
-- trimming/AOT *niyeti* ile hizalanır (AOT doğrulaması sonraki kilometre taşıdır).
+- trimming/AOT *niyeti* ile hizalanır; M2.11, belgelenen .NET 10 `linux-x64` Release tüketici senaryolarını ampirik olarak doğruladı (bkz. §14). Ek RID/platform AOT-trim doğrulaması planlıdır ve **evrensel** uyumluluk iddiası değildir.
 
 ## 4. Neden reflection reddedildi
 
@@ -219,7 +219,7 @@ public sealed partial class OrderStatus : global::SmartEnum.Internal.ISmartEnumG
 
 - `partial` zorunluluğu.
 - Public teknik arayüz.
-- NuGet tüketicileri için paketleme karmaşıklığı (geçici).
+- NuGet tüketicileri için paketleme karmaşıklığı bir ödünleşim olarak kalır; tek paket topolojisi **Kabul edildi** ([ADR-006](../architecture/decisions/ADR-006-single-nuget-package-distribution.tr.md)).
 - Milestone 1’de sınırlı alan şekilleri.
 
 ## 11. Değerlendirilen alternatifler

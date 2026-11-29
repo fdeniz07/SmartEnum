@@ -56,7 +56,7 @@ Compile-time discovery:
 - moves correctness checks to the build,
 - produces deterministic generated source,
 - avoids runtime type scanning,
-- aligns with trimming/AOT *intent* (validation of AOT remains a later milestone).
+- aligns with trimming/AOT *intent*; M2.11 empirically validated the documented .NET 10 `linux-x64` Release consumer scenarios (see §14). Additional RID/platform AOT-trim validation remains planned and is **not** a universal compatibility claim.
 
 ## 4. Why reflection was rejected
 
@@ -219,7 +219,7 @@ Properties of generated code:
 
 - `partial` requirement.
 - Public technical interface.
-- Packaging complexity for NuGet consumers (provisional).
+- Packaging complexity for NuGet consumers remains a trade-off; the single-package topology is **Accepted** ([ADR-006](../architecture/decisions/ADR-006-single-nuget-package-distribution.md)).
 - Limited domain shapes in Milestone 1.
 
 ## 11. Alternatives considered

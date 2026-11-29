@@ -140,12 +140,11 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 
 | Gap | Status | Notes |
 | --- | --- | --- |
-| Version string duplication | **Partial** | `1.0.0-preview.1` appears in Packaging.csproj, `create-core-snupkg.ps1`, package IT fixture, and `.github/workflows/ci.yml`. Canonical shipping version is Packaging.csproj; centralization is not done yet. |
-| Stale “provisional packaging” wording | **Partial** | [SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) / [ADR-002](docs/architecture/decisions/ADR-002-instance-discovery.md) still describe packaging topology as provisional; [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md) is **Accepted** and implemented. |
-| Stale ADR-003 provisional lookup note | **Partial** | [ADR-003](docs/architecture/decisions/ADR-003-smart-enum-registry-validation.md) provisional section still mentions public lookup helpers; those APIs are **Implemented** per ADR-005. |
-| NuGet.org publication | **Implemented** | Workflow run `46218983224` (attempt 2) published `SmartEnum` `1.0.0-preview.1` (nupkg + snupkg) and created [GitHub Release `v1.0.0-preview.1`](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1). |
+| Version string duplication | **Partial** | `1.0.0-preview.1` is hardcoded in `src/SmartEnum.Packaging/SmartEnum.Packaging.csproj`, `src/SmartEnum.Packaging/create-core-snupkg.ps1`, `.github/workflows/ci.yml`, and `.github/workflows/publish-nuget.yml`. Package integration tests resolve the version from Packaging.csproj via `PackageConsumerFixture.ResolveCanonicalPackageVersion` (not a separate hardcoded source). Canonical shipping version is Packaging.csproj; centralization is not done yet. |
 | Nested SmartEnum domains | **Unsupported (SMARTENUM006)** | Nested domains are rejected by the generator; no source is emitted ([README.md](README.md), [USAGE.md](docs/USAGE.md)). |
 | Open-generic domains | Unsupported | Not supported today ([README.md](README.md), [USAGE.md](docs/USAGE.md)). |
+
+NuGet.org publication of `1.0.0-preview.1` is **Implemented** under M2.10 above and is not an open technical-debt item. Provisional packaging and ADR-003 provisional-lookup wording are no longer listed here; see [ADR-002](docs/architecture/decisions/ADR-002-instance-discovery.md), [ADR-003](docs/architecture/decisions/ADR-003-smart-enum-registry-validation.md), [ADR-005](docs/architecture/decisions/ADR-005-lookup-and-equality.md), [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md), and [SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md).
 
 ## Links
 

@@ -9,7 +9,7 @@
 
 ## Bağlam
 
-Smart Enum alan türleri, kapalı bir adlandırılmış örnek kümesini `public static readonly` alanlar olarak bildirir. Çekirdek API’ler (sonraki kilometre taşlarında lookup, enumeration, doğrulama yardımcıları) bu kümeyi güvenilir biçimde elde edebilmelidir.
+Smart Enum alan türleri, kapalı bir adlandırılmış örnek kümesini `public static readonly` alanlar olarak bildirir. Çekirdek API’ler (lookup, enumeration ve doğrulama yardımcıları) bu kümeyi güvenilir biçimde elde edebilmelidir. Bu kararın alındığı sırada lookup ve equality henüz kabul edilmiş ürün politikası değildi; daha sonra [ADR-005](ADR-005-lookup-and-equality.tr.md) ile kabul edildi.
 
 Geleneksel yaklaşımlar:
 
@@ -84,12 +84,18 @@ Sonraki ampirik doğrulama, belgelenen .NET 10 `linux-x64` Release NuGet-paket t
 - SMARTENUM001 ve SMARTENUM002, bu karardaki ilk keşif tanılarıdır. SMARTENUM003, SMARTENUM004 ve SMARTENUM005 daha sonra ADR-003 ile kabul edildi. Beş tanı da uygulanmıştır. Bu ADR’deki keşif mimarisi değişmez.
 - `ISmartEnumGenerated<T>` uzun vadede `SmartEnum.Internal` içinde kalacak mı.
 - Nested türler ve açık generic alanlar için destek matrisi.
-- Tek paket NuGet topolojisi daha sonra ADR-006 ile kabul edildi (paketleme şekli için artık geçici değildir).
+
+## Sonradan kabul edilen kararlar (geçici değil)
+
+- Tek paket NuGet topolojisi daha sonra [ADR-006](ADR-006-single-nuget-package-distribution.tr.md) ile kabul edildi.
+- Lookup ve equality API’leri daha sonra [ADR-005](ADR-005-lookup-and-equality.tr.md) ile kabul edildi.
 
 ## Referanslar
 
 - `docs/design/SOURCE_GENERATOR.md`
 - `docs/design/SOURCE_GENERATOR.tr.md`
 - `ADR-002-instance-discovery.md`
+- [ADR-005](ADR-005-lookup-and-equality.tr.md)
+- [ADR-006](ADR-006-single-nuget-package-distribution.tr.md)
 - `ROADMAP.md` (M2.11)
 - `MANIFEST.md` §6
