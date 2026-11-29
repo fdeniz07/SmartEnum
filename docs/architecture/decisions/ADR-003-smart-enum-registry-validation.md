@@ -100,11 +100,13 @@ Rules:
 
 ## Provisional (not accepted as product policy yet)
 
-- Public lookup helpers (`FromName` / `FromValue`) beyond validated enumeration.
 - Exact exception type hierarchy beyond a dedicated validation exception.
 - Whether empty-domain generation still emits an empty `GetInstances()` body (implementation may emit while reporting SMARTENUM005; compilation still fails).
+
+Public lookup helpers (`FromName` / `FromValue` and related lookup APIs) are **not** provisional. They were subsequently accepted and implemented under [ADR-005](ADR-005-lookup-and-equality.md).
 
 ## References
 
 - ADR-002 Instance Discovery
+- [ADR-005](ADR-005-lookup-and-equality.md) — Lookup and Equality API (Accepted)
 - Milestone 1.2 implementation notes in repository history / PR description when published

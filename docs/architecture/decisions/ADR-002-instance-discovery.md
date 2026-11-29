@@ -9,7 +9,7 @@
 
 ## Context
 
-Smart Enum domain types declare a closed set of named instances as `public static readonly` fields. Core APIs (lookup, enumeration, validation helpers in later milestones) need a reliable way to obtain that set.
+Smart Enum domain types declare a closed set of named instances as `public static readonly` fields. Core APIs (lookup, enumeration, and validation helpers) need a reliable way to obtain that set. At the time of this decision, lookup and equality were not yet accepted product policy; they were subsequently accepted in [ADR-005](ADR-005-lookup-and-equality.md).
 
 Traditional approaches include:
 
@@ -84,12 +84,18 @@ Empirical validation later established trimmed and Native AOT publish/run succes
 - SMARTENUM001 and SMARTENUM002 are the initial discovery diagnostics from this decision. SMARTENUM003, SMARTENUM004, and SMARTENUM005 were subsequently accepted in ADR-003. All five diagnostics are implemented. The discovery architecture in this ADR is unchanged.
 - Whether `ISmartEnumGenerated<T>` remains in `SmartEnum.Internal` long term.
 - Support matrix for nested types and open generic domains.
-- Single-package NuGet topology was subsequently accepted in ADR-006 (no longer provisional for packaging shape).
+
+## Subsequent accepted decisions (not provisional)
+
+- Single-package NuGet topology was subsequently accepted in [ADR-006](ADR-006-single-nuget-package-distribution.md).
+- Lookup and equality APIs were subsequently accepted in [ADR-005](ADR-005-lookup-and-equality.md).
 
 ## References
 
 - `docs/design/SOURCE_GENERATOR.md`
 - `docs/design/SOURCE_GENERATOR.tr.md`
 - `ADR-002-instance-discovery.tr.md`
+- [ADR-005](ADR-005-lookup-and-equality.md)
+- [ADR-006](ADR-006-single-nuget-package-distribution.md)
 - `ROADMAP.md` (M2.11)
 - `MANIFEST.md` §6
