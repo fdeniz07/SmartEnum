@@ -25,7 +25,7 @@ public sealed class DependencyIsolationTests
                 """,
                 RegexOptions.CultureInvariant).Cast<Match>());
         Assert.Equal(PackageConsumerFixture.PackageId, packageReference.Groups["id"].Value);
-        Assert.Equal(PackageConsumerFixture.PackageVersion, packageReference.Groups["version"].Value);
+        Assert.Equal(_fixture.PackageVersion, packageReference.Groups["version"].Value);
         Assert.DoesNotContain("<ProjectReference", csproj, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -40,7 +40,7 @@ public sealed class DependencyIsolationTests
         foreach (JsonProperty library in libraries.EnumerateObject())
         {
             string name = library.Name;
-            if (name.Equals($"SmartEnum/{PackageConsumerFixture.PackageVersion}", StringComparison.OrdinalIgnoreCase))
+            if (name.Equals($"SmartEnum/{_fixture.PackageVersion}", StringComparison.OrdinalIgnoreCase))
             {
                 foundSmartEnum = true;
             }
@@ -53,7 +53,7 @@ public sealed class DependencyIsolationTests
                 $"Unexpected SmartEnum.Generators library entry: {name}");
         }
 
-        Assert.True(foundSmartEnum, "project.assets.json did not contain SmartEnum/1.0.0-preview.1");
+        Assert.True(foundSmartEnum, $"project.assets.json did not contain SmartEnum/{_fixture.PackageVersion}");
     }
 
     [Fact]

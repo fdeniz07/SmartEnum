@@ -110,7 +110,7 @@ public sealed class PackageArchiveLayoutTests
         XNamespace ns = metadata.Name.Namespace;
 
         Assert.Equal(PackageConsumerFixture.PackageId, metadata.Element(ns + "id")?.Value);
-        Assert.Equal(PackageConsumerFixture.PackageVersion, metadata.Element(ns + "version")?.Value);
+        Assert.Equal(_fixture.PackageVersion, metadata.Element(ns + "version")?.Value);
 
         XElement packageTypes = Assert.Single(metadata.Elements(ns + "packageTypes"));
         XElement packageType = Assert.Single(packageTypes.Elements(ns + "packageType"));

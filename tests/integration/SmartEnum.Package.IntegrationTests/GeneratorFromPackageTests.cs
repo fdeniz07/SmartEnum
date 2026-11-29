@@ -18,7 +18,7 @@ public sealed class GeneratorFromPackageTests
 
         Assert.StartsWith(packagesRoot, analyzerPath, StringComparison.OrdinalIgnoreCase);
         Assert.Contains(
-            Path.Combine("smartenum", PackageConsumerFixture.PackageVersion, "analyzers", "dotnet", "cs", "SmartEnum.Generators.dll"),
+            Path.Combine("smartenum", _fixture.PackageVersion, "analyzers", "dotnet", "cs", "SmartEnum.Generators.dll"),
             analyzerPath,
             StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(
