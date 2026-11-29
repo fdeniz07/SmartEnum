@@ -1,0 +1,121 @@
+# Dedicated Linux validation for trimmed and Native AOT consumer publish scenarios.
+# Independent from the regular CI workflow so AOT toolchain cost does not slow
+# the required "Build and test" check. Initial policy is non-blocking: do not
+# add this workflow as a required branch-protection check without an explicit
+# Product Owner decision. Separate YAML alone does not make the check non-blocking.
+#
+# This workflow does not publish packages, create releases, or require secrets.
+
+name: AOT and Trimming Validation
+
+'on':
+  pull_request:
+    branches:
+      - main
+  # Match regular CI so main also accumulates Linux AOT/trim evidence after merge.
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  aot-trimming-validation:
+    name: AOT and trimming validation
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Verify .NET SDK version
+        run: |
+          set -euo pipefail
+          EXPECTED_SDK="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          print(json.loads(Path("global.json").read_text(encoding="utf-8"))["sdk"]["version"])
+          PY
+          )"
+          ACTUAL_SDK="$(dotnet --version)"
+          echo "Expected SDK from global.json: ${EXPECTED_SDK}"
+          echo "Actual SDK: ${ACTUAL_SDK}"
+          if [[ "${ACTUAL_SDK}" != "${EXPECTED_SDK}" ]]; then
+            echo "SDK version mismatch."
+            exit 1
+          fi
+
+      - name: Install Native AOT toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          # Minimum packages required by .NET Native AOT on Ubuntu for linux-x64.
+          # clang provides the C/C++ toolchain used by ILCompiler; zlib1g-dev is
+          # required by the native runtime compression support.
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            clang \
+            zlib1g-dev
+
+      - name: Verify Native AOT toolchain
+        run: |
+          set -euo pipefail
+          echo "=== clang ==="
+          command -v clang
+          clang --version
+          echo "=== zlib ==="
+          test -f /usr/include/zlib.h
+          dpkg -s zlib1g-dev | grep -E '^Version:'
+          echo "=== linker ==="
+          command -v ld
+          ld --version | head -n 1
+
+      - name: Restore
+        run: dotnet restore SmartEnum.slnx
+
+      - name: Build (Release)
+        run: dotnet build SmartEnum.slnx -c Release --no-restore
+
+      - name: Test Generator Integration
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/aot-trimming
+          echo "STAGE=generator-integration" | tee artifacts/aot-trimming/stage.txt
+          dotnet test \
+            tests/integration/SmartEnum.Generator.IntegrationTests/SmartEnum.Generator.IntegrationTests.csproj \
+            -c Release \
+            --no-build \
+            | tee artifacts/aot-trimming/generator-integration.log
+
+      - name: Test Package Integration (includes WP1 harness, WP2 trimmed, WP3 Native AOT)
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/aot-trimming
+          echo "STAGE=package-integration-aot-trimming" | tee artifacts/aot-trimming/stage.txt
+          # Full suite: do not filter out Native AOT tests on Ubuntu.
+          # Failures remain failing workflow runs (no continue-on-error).
+          # Distinguishes harness/package/trim/AOT/runtime via existing fixture diagnostics.
+          dotnet test \
+            tests/integration/SmartEnum.Package.IntegrationTests/SmartEnum.Package.IntegrationTests.csproj \
+            -c Release \
+            --no-build \
+            | tee artifacts/aot-trimming/package-integration.log
+
+      - name: Upload AOT/trimming validation logs
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: aot-trimming-validation-logs
+          path: artifacts/aot-trimming/
+          if-no-files-found: ignore
+          retention-days: 14

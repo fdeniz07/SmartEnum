@@ -15,7 +15,7 @@ public sealed class PackageLayoutTests
     {
         Assert.True(File.Exists(_fixture.PackagePath), $"Missing package: {_fixture.PackagePath}");
         Assert.Equal(
-            $"{PackageConsumerFixture.PackageId}.{PackageConsumerFixture.PackageVersion}.nupkg",
+            $"{PackageConsumerFixture.PackageId}.{_fixture.PackageVersion}.nupkg",
             Path.GetFileName(_fixture.PackagePath));
     }
 }
