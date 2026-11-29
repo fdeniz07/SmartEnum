@@ -242,7 +242,11 @@ ADR-002’ye bakın. Özet: reflection, elle registry ve `ModuleInitializer` red
 
 **Kabul edilen niyet:** reflection keşfinden kaçınarak AOT/trim dostu kalmak.
 
-**Milestone 1’de iddia edilmeyenler:** Native AOT publish başarısı, trim uyarılarının sıfır olması veya linker yapılandırmasının tamamı. Bunlar ayrı doğrulama kilometre taşları gerektirir.
+**Milestone 1 tarihsel notu:** Native AOT publish başarısı ve trim doğrulaması tek başına Milestone 1 prototipi tarafından **iddia edilmedi**.
+
+**Ampirik doğrulama (M2.11):** belgelenen .NET 10 `linux-x64` Release tüketici senaryolarında, gerçek NuGet paket tüketicisine karşı trimmed publish (`PublishTrimmed=true`, `TrimMode=full`) ve Native AOT publish (`PublishAot=true`) başarılı oldu; yayımlanan/native yürütülebilirler runtime probe’u (`PROBE_OK`) geçirdi ve WP2/AOT uyarı politikaları geçti (WP2 envanteri: sıfır uyarı). Kanıt: `tests/integration/SmartEnum.Package.IntegrationTests/` paket entegrasyon testleri, [`AOT and Trimming Validation`](../../.github/workflows/aot-trimming-validation.yml) iş akışı, Actions koşusu [`46275499413`](https://github.com/fdeniz07/SmartEnum/actions/runs/46275499413). Ayrıntılar: [ROADMAP.md](../../ROADMAP.md) (M2.11), [MANIFEST.md](../../MANIFEST.md) §6.
+
+**Hâlâ iddia edilmeyenler:** evrensel AOT/trim uyumluluğu; Windows/macOS veya diğer Linux RID’leri; diğer SDK/TFM kombinasyonları; tüm `TValue` şekilleri veya kullanım örüntüleri.
 
 ## 15. Generator sınırlamaları
 
@@ -250,7 +254,7 @@ ADR-002’ye bakın. Özet: reflection, elle registry ve `ModuleInitializer` red
 - İç içe SmartEnum alanları SMARTENUM006 ile reddedilir. Onlar için kaynak üretilmez. Açık generic alanlar desteklenmez.
 - Generator lookup, equality veya serialization üretmez. Lookup ve equality Core üzerindedir.
 - SMARTENUM001–SMARTENUM006 tanıları uygulanmıştır.
-- Generator, entegrasyon testlerinde Analyzer `ProjectReference` olarak bağlanır. NuGet paketleme geçicidir.
+- Generator, generator-entegrasyon testlerinde Analyzer `ProjectReference` olarak bağlanır. NuGet tüketicileri generator’ı shipping `SmartEnum` paketinden alır (ADR-006).
 
 ## 16. Test stratejisi
 
@@ -259,6 +263,7 @@ ADR-002’ye bakın. Özet: reflection, elle registry ve `ModuleInitializer` red
 | Unit | `tests/unit/SmartEnum.Tests` | Kurucu, registry, lookup ve equality |
 | Generator | `tests/generators/SmartEnum.Generators.Tests` | Driver tabanlı üretim, diagnostics, Verify snapshot |
 | Integration | `tests/integration/SmartEnum.Generator.IntegrationTests` | Analyzer referansı ile gerçek derleme + static abstract dispatch |
+| Package integration | `tests/integration/SmartEnum.Package.IntegrationTests` | Pack + yerel NuGet feed tüketici; trimmed ve Native AOT publish/run probe’ları (`linux-x64`) |
 
 Yığın:
 
@@ -278,11 +283,10 @@ Integration.Tests         — Core + Generators (Analyzer olarak)
 
 ## 18. Gelecek genişletme düşünceleri (geçici)
 
-- Generator’ı Core NuGet paketine analyzer olarak paketlemek.
 - İç içe alan üretimi uygulanmamıştır. İç içe alanlar SMARTENUM006 ile reddedilir. Açık generic alan desteği gelecek iş olarak kalır.
-- Ayrı Native AOT / trim doğrulama kilometre taşı.
+- AOT/trim doğrulamasını belgelenen `linux-x64` matrisinin ötesine genişletmek.
 
-Lookup ve equality Core’da uygulanmıştır. Generator bu üyeleri üretmez. Derleme zamanı sabitleri için SMARTENUM003 ve SMARTENUM004 tanıları uygulanmıştır.
+Lookup ve equality Core’da uygulanmıştır. Generator bu üyeleri üretmez. Derleme zamanı sabitleri için SMARTENUM003 ve SMARTENUM004 tanıları uygulanmıştır. Tek paket NuGet dağıtımı ADR-006 ile kabul edilmiştir.
 
 ## 19. Geçici vs kabul edildi — hızlı kontrol listesi
 
@@ -295,6 +299,6 @@ Lookup ve equality Core’da uygulanmıştır. Generator bu üyeleri üretmez. D
 | ModuleInitializer keşfi yok | Kabul edildi |
 | CS9203-güvenli statik dizi üretimi | Geçici uygulama detayı (doğruluk odaklı) |
 | Diagnostic kimlikleri SMARTENUM001–SMARTENUM006 | Uygulandı. 001 ve 002 bu keşif tasarımındandır. 003, 004 ve 005 ADR-003 ile kabul edildi. 006 iç içe alanları reddeder. |
-| NuGet paketleme topolojisi | Geçici |
+| NuGet paketleme topolojisi | Kabul edildi (ADR-006 tek paket) |
 | İç içe alanlar | SMARTENUM006 ile reddedilir. Açık generic alanlar mevcut iddianın dışında kalır. |
-| Native AOT kanıtlandı | İddia edilmiyor |
+| Native AOT / trim (kapsamı sınırlı `linux-x64`) | Belgelenen .NET 10 Release tüketici senaryoları için ampirik olarak doğrulandı (M2.11); evrensel uyumluluk iddiası değildir |

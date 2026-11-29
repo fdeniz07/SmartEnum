@@ -42,6 +42,7 @@ Claims below are limited to what the repository currently evidences. Dates are o
 | Single NuGet package (Core + generator) | **Implemented** | [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md) (`b568ead`); `src/SmartEnum.Packaging/`; package IT under `tests/integration/SmartEnum.Package.IntegrationTests/` |
 | Preview packaging metadata, symbols, CI pack smoke | **Implemented** | Commit `9fb6487` (`feat: prepare SmartEnum NuGet release packaging`); `.github/workflows/ci.yml` pack + verify steps |
 | Open-source community health files | **Implemented** | Squash commit `402866a` on `main` (`docs: add open source community health files`); PR [#2](https://github.com/fdeniz07/SmartEnum/pull/2) |
+| Native AOT and trimming validation (`linux-x64`) | **Implemented** | PR [#8](https://github.com/fdeniz07/SmartEnum/pull/8); Actions run [`46275499413`](https://github.com/fdeniz07/SmartEnum/actions/runs/46275499413); see M2.11 below |
 
 Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/SmartEnum.Generators/SmartEnumDiagnostics.cs`.
 
@@ -81,11 +82,45 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 - SourceLink IDE smoke test and symbol loading were verified after publication.
 - Native AOT / trimming validation remains a separate milestone and is not claimed by this preview.
 
+### M2.11 — Native AOT and trimming validation
+
+| Field | Value |
+| --- | --- |
+| Status | **Implemented — scoped empirical validation completed** |
+| SDK | `10.0.404` ([`global.json`](global.json)) |
+| Target framework | .NET 10 (`net10.0`) |
+| Configuration | Release |
+| Validated RID | `linux-x64` only |
+| Trim scenario | `PublishTrimmed=true`, `TrimMode=full`, self-contained |
+| Native AOT scenario | `PublishAot=true`, self-contained native executable |
+| Package consumption | Actual NuGet package via `PackageReference` (local feed in package integration tests) |
+| Workflow | [`AOT and Trimming Validation`](.github/workflows/aot-trimming-validation.yml) on `ubuntu-24.04` |
+| Evidence | GitHub Actions run [`46275499413`](https://github.com/fdeniz07/SmartEnum/actions/runs/46275499413) (**success**); PR [#8](https://github.com/fdeniz07/SmartEnum/pull/8) merge commit `cf3edd76cad3f18eff1c812ad6ceac9004bae7b1` |
+| Source commit | `e2abf8e7fb08976693e7a375907548975f27bff9` |
+
+**Scope:** Validate that a consumer application restoring the repository-built `SmartEnum` package can publish and run under trimmed and Native AOT settings for the documented .NET 10 `linux-x64` Release scenarios.
+
+**Validated:**
+
+- Trimmed publish + published executable runtime probe (`PROBE_OK`); WP2 warning inventory reported zero warnings.
+- Native AOT publish on Ubuntu 24.04 + native executable runtime probe (`PROBE_OK`); AOT warning policy passed.
+- Probe coverage: discovery, registry first/repeated access, `List` order/count, `From*` / `TryFrom*` / `Contains*`, equality/null comparisons, multi-domain inequality.
+
+**Not claimed by this milestone:**
+
+- Universal Native AOT or trimming compatibility.
+- Windows / macOS RIDs or other Linux architectures.
+- Other SDK versions or target frameworks.
+- Every consumer-defined `TValue` or every SmartEnum usage pattern.
+- Stable API guarantee or a new package version / NuGet republication.
+
+**Acceptance criteria (M2.11) — completed for the scoped configuration above.** Regular CI **Build and test** and GitGuardian also succeeded on the PR; the dedicated AOT/trimming workflow remains a separate check and is not described here as a required branch-protection gate.
+
 ## Planned milestones
 
 | Milestone | Status | Notes |
 | --- | --- | --- |
-| Native AOT and trimming validation | **Planned** | Architecture is AOT/trim-*oriented* ([ADR-002](docs/architecture/decisions/ADR-002-instance-discovery.md)); success is **not claimed**. Dedicated validation remains future work ([SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) §14). |
+| Additional RID / platform AOT-trim validation | **Planned** | Expand beyond the validated `linux-x64` matrix; see [MANIFEST.md](MANIFEST.md). |
 | `SmartEnum.SystemTextJson` integration package | **Planned** | Mentioned in [README.md](README.md) as not in this repository; not implemented in Core. |
 | `SmartEnum.EntityFrameworkCore` integration package | **Planned** | Same as above. |
 

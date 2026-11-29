@@ -65,7 +65,25 @@ Solution entry: [`SmartEnum.slnx`](SmartEnum.slnx).
 - Nested domains rejected (**SMARTENUM006**); open generic domains unsupported.
 - Design notes: [docs/design/SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md); decision: [ADR-002](docs/architecture/decisions/ADR-002-instance-discovery.md).
 
-Native AOT / trimming: architecture is oriented toward those goals; **publish success and zero trim warnings are not claimed**.
+### Native AOT and trimming status
+
+**Validated** for the documented .NET 10 `linux-x64` Release consumer scenarios (package integration tests + dedicated CI):
+
+| Item | Value |
+| --- | --- |
+| SDK | `10.0.404` |
+| Target framework | `net10.0` |
+| Configuration | Release |
+| RID | `linux-x64` |
+| Trim | `PublishTrimmed=true`, `TrimMode=full`, self-contained; published executable runtime probe `PROBE_OK`; zero trim warnings in WP2 inventory |
+| Native AOT | `PublishAot=true`, self-contained; native executable runtime probe `PROBE_OK`; AOT warning policy passed |
+| Package consumption | Repository-built NuGet package via `PackageReference` / isolated local feed |
+| Workflow | [`AOT and Trimming Validation`](.github/workflows/aot-trimming-validation.yml) on `ubuntu-24.04` |
+| Evidence | Actions run [`46275499413`](https://github.com/fdeniz07/SmartEnum/actions/runs/46275499413); PR [#8](https://github.com/fdeniz07/SmartEnum/pull/8) |
+
+**Not yet validated:** Windows RID, macOS RID, other Linux architectures, other SDK/TFM combinations, all consumer-defined `TValue` types, or every SmartEnum usage pattern. Do **not** read this as universal Native AOT or trimming compatibility.
+
+Design notes: [docs/design/SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) §14; roadmap: [ROADMAP.md](ROADMAP.md) (M2.11).
 
 ## 7. Package composition
 
@@ -96,7 +114,7 @@ dotnet pack src/SmartEnum.Packaging/SmartEnum.Packaging.csproj -c Release --no-b
 Expected outputs: `SmartEnum.1.0.0-preview.1.nupkg` and `SmartEnum.1.0.0-preview.1.snupkg`.
 Operational checklist: [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md).
 
-## 9. CI workflow and required check
+## 9. CI workflows and required check
 
 | Item | Value |
 | --- | --- |
@@ -106,7 +124,14 @@ Operational checklist: [docs/release/nuget-preview-checklist.md](docs/release/nu
 | Behavior | Restore, Release build, four test projects, pack, layout smoke validation, upload NuGet artifacts |
 | Publish | **Not** performed by CI |
 
-Branch protection on `main` requires this check (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+Branch protection on `main` requires **Build and test** (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+| Item | Value |
+| --- | --- |
+| Dedicated AOT/trim workflow | [`.github/workflows/aot-trimming-validation.yml`](.github/workflows/aot-trimming-validation.yml) (`AOT and Trimming Validation`) |
+| Runner | `ubuntu-24.04` |
+| Behavior | Installs `clang` + `zlib1g-dev`, runs generator integration tests and the full package integration suite (trimmed + Native AOT publish/run) |
+| Required branch-protection check | **Not** claimed by this inventory; treat as a separate check unless maintainers configure otherwise |
 
 ## 10. Documentation map
 
@@ -158,7 +183,7 @@ Branch protection on `main` requires this check (see [CONTRIBUTING.md](CONTRIBUT
 | NuGet.org `1.0.0-preview.1` | **Published** — [package page](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1) |
 | GitHub Release after NuGet.org success | **Created** — [release `v1.0.0-preview.1`](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1) |
 
-Native AOT / trimming validation is a **separate** milestone and is not a gate of this preview publish workflow.
+Native AOT / trimming validation (M2.11) is **implemented** for scoped `linux-x64` evidence and is **not** a gate of the NuGet preview publish workflow. See §6 and [ROADMAP.md](ROADMAP.md).
 
 ## 13. Security and contribution
 

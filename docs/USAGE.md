@@ -14,7 +14,7 @@ Add a single package reference. The package contains the Core runtime, XML docs,
 <PackageReference Include="SmartEnum" Version="1.0.0-preview.1" />
 ```
 
-> **Publication caveat:** Preview `1.0.0-preview.1` is published on NuGet.org: [SmartEnum 1.0.0-preview.1](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1). The matching GitHub Release is [v1.0.0-preview.1](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1). This remains a preview release; stable API and Native AOT / trimming validation are not claimed. Contributor checklist: [release/nuget-preview-checklist.md](release/nuget-preview-checklist.md).
+> **Publication caveat:** Preview `1.0.0-preview.1` is published on NuGet.org: [SmartEnum 1.0.0-preview.1](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1). The matching GitHub Release is [v1.0.0-preview.1](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1). This remains a preview release; stable API is **not** claimed. Native AOT / trimming are validated for the documented .NET 10 `linux-x64` Release consumer scenarios ([ROADMAP.md](../ROADMAP.md) M2.11, [MANIFEST.md](../MANIFEST.md) §6); other RIDs and platforms are not claimed. Contributor checklist: [release/nuget-preview-checklist.md](release/nuget-preview-checklist.md).
 
 ### Pack and consume from a local feed
 

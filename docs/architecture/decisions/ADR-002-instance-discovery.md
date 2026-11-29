@@ -73,17 +73,23 @@ Milestone 1 must validate an architecture that remains compatible with trimming 
 ## AOT and trimming implications
 
 - Architecture is **chosen** to be AOT/trimming-friendly.
-- Milestone 1 does **not** claim Native AOT or full trim validation. Those remain later verification stages.
+- Milestone 1 did **not** claim Native AOT or full trim validation by itself.
+
+### Implementation / validation note (M2.11)
+
+Empirical validation later established trimmed and Native AOT publish/run success for the documented .NET 10 `linux-x64` Release NuGet-package consumer scenarios (runtime probe `PROBE_OK`; Actions run [`46275499413`](https://github.com/fdeniz07/SmartEnum/actions/runs/46275499413)). This note does **not** change the architectural decision above and does **not** claim universal platform compatibility. See `ROADMAP.md` (M2.11) and `MANIFEST.md` §6.
 
 ## Provisional technical choices (not yet “Accepted” product policy)
 
 - SMARTENUM001 and SMARTENUM002 are the initial discovery diagnostics from this decision. SMARTENUM003, SMARTENUM004, and SMARTENUM005 were subsequently accepted in ADR-003. All five diagnostics are implemented. The discovery architecture in this ADR is unchanged.
-- Final NuGet packaging shape (single package vs Core + Generators).
 - Whether `ISmartEnumGenerated<T>` remains in `SmartEnum.Internal` long term.
 - Support matrix for nested types and open generic domains.
+- Single-package NuGet topology was subsequently accepted in ADR-006 (no longer provisional for packaging shape).
 
 ## References
 
 - `docs/design/SOURCE_GENERATOR.md`
 - `docs/design/SOURCE_GENERATOR.tr.md`
 - `ADR-002-instance-discovery.tr.md`
+- `ROADMAP.md` (M2.11)
+- `MANIFEST.md` §6

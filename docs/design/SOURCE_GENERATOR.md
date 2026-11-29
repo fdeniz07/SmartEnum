@@ -242,7 +242,11 @@ See ADR-002. Summary: reflection, manual registry, and `ModuleInitializer` were 
 
 **Accepted intent:** avoid reflection discovery to stay AOT/trim friendly.
 
-**Not claimed in Milestone 1:** Native AOT publish success, trim warnings zero, or linker configuration completeness. Those require dedicated validation milestones.
+**Milestone 1 historical note:** Native AOT publish success and trim validation were **not** claimed by the Milestone 1 prototype alone.
+
+**Empirical validation (M2.11):** for the documented .NET 10 `linux-x64` Release consumer scenarios, trimmed publish (`PublishTrimmed=true`, `TrimMode=full`) and Native AOT publish (`PublishAot=true`) succeeded against the actual NuGet package consumer, published/native executables ran the runtime probe (`PROBE_OK`), and the WP2/AOT warning policies passed (WP2 inventory: zero warnings). Evidence: package integration tests under `tests/integration/SmartEnum.Package.IntegrationTests/`, workflow [`AOT and Trimming Validation`](../../.github/workflows/aot-trimming-validation.yml), Actions run [`46275499413`](https://github.com/fdeniz07/SmartEnum/actions/runs/46275499413). Details: [ROADMAP.md](../../ROADMAP.md) (M2.11), [MANIFEST.md](../../MANIFEST.md) §6.
+
+**Still not claimed:** universal AOT/trim compatibility; Windows/macOS or other Linux RIDs; other SDK/TFM combinations; all `TValue` shapes or usage patterns.
 
 ## 15. Generator limitations
 
@@ -250,7 +254,7 @@ See ADR-002. Summary: reflection, manual registry, and `ModuleInitializer` were 
 - Nested SmartEnum domains are rejected with SMARTENUM006. No source is generated for them. Open generic domains are not supported.
 - The generator does not generate lookup, equality, or serialization. Lookup and equality are implemented on Core.
 - Diagnostics SMARTENUM001 through SMARTENUM006 are implemented.
-- The generator is referenced by integration tests as an Analyzer `ProjectReference`. NuGet bundling is provisional.
+- The generator is referenced by generator-integration tests as an Analyzer `ProjectReference`. NuGet consumers receive the generator from the shipping `SmartEnum` package (ADR-006).
 
 ## 16. Test strategy
 
@@ -259,6 +263,7 @@ See ADR-002. Summary: reflection, manual registry, and `ModuleInitializer` were 
 | Unit | `tests/unit/SmartEnum.Tests` | Construction, registry, lookup, and equality |
 | Generator | `tests/generators/SmartEnum.Generators.Tests` | Driver-based generation, diagnostics, Verify snapshots |
 | Integration | `tests/integration/SmartEnum.Generator.IntegrationTests` | Real compile with Analyzer reference + static abstract dispatch |
+| Package integration | `tests/integration/SmartEnum.Package.IntegrationTests` | Pack + local NuGet feed consumer; trimmed and Native AOT publish/run probes (`linux-x64`) |
 
 Stack:
 
@@ -278,11 +283,10 @@ Integration.Tests         — references Core + Generators as Analyzer
 
 ## 18. Future extension considerations (provisional)
 
-- Bundle the generator into the Core NuGet package as an analyzer.
 - Nested domain generation is not implemented. Nested domains are rejected with SMARTENUM006. Open-generic domain support remains future work.
-- Dedicated Native AOT / trim validation.
+- Expand AOT/trim validation beyond the documented `linux-x64` matrix.
 
-Lookup and equality are already implemented in Core. The generator does not generate those members. Duplicate name and value diagnostics SMARTENUM003 and SMARTENUM004 are already implemented for compile-time constants.
+Lookup and equality are already implemented in Core. The generator does not generate those members. Duplicate name and value diagnostics SMARTENUM003 and SMARTENUM004 are already implemented for compile-time constants. Single-package NuGet distribution is accepted in ADR-006.
 
 ## 19. Provisional vs accepted — quick checklist
 
@@ -295,6 +299,6 @@ Lookup and equality are already implemented in Core. The generator does not gene
 | No ModuleInitializer discovery | Accepted |
 | CS9203-safe static array emission | Provisional implementation detail (correctness-driven) |
 | Diagnostic IDs SMARTENUM001–SMARTENUM006 | Implemented. 001 and 002 come from this discovery design. 003, 004, and 005 were accepted in ADR-003. 006 rejects nested domains. |
-| NuGet packaging topology | Provisional |
+| NuGet packaging topology | Accepted (ADR-006 single package) |
 | Nested domains | Rejected by SMARTENUM006. Open generic domains remain outside the current claim. |
-| Native AOT proven | Not claimed |
+| Native AOT / trim (scoped `linux-x64`) | Empirically validated for documented .NET 10 Release consumer scenarios (M2.11); not a universal compatibility claim |
