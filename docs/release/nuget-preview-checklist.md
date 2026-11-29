@@ -157,4 +157,4 @@ Publish evidence for this preview:
 - GitHub Release: [v1.0.0-preview.1](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1)
 - SourceLink IDE navigation and symbol loading verified after publication
 
-Native AOT / trimming validation remains a separate milestone and is not claimed by this publication.
+Native AOT / trimming validation was **out of scope for this NuGet publication** and does not change the preview package identity or version. Scoped `linux-x64` empirical validation was completed later as roadmap milestone M2.11 (see [ROADMAP.md](../../ROADMAP.md), [MANIFEST.md](../../MANIFEST.md) §6). That validation does **not** claim universal AOT/trim compatibility and does **not** republish this package.

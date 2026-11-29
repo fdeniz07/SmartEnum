@@ -44,7 +44,7 @@ Core taşınabilir sembolleri, eşlik eden bir **`.snupkg`** içinde `lib/net10.
 
 Ayrı dağıtılan bir `SmartEnum.Generators` paketi **yoktur**. `SmartEnum` için tek bir `PackageReference`, hem runtime tiplerini hem de analyzer’ı restore eder.
 
-> **Yayımlama durumu:** Önizleme `1.0.0-preview.1`, NuGet.org’da yayımlanmıştır: [SmartEnum 1.0.0-preview.1](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1). GitHub Release: [v1.0.0-preview.1](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1). Bu sürüm hâlâ bir önizleme sürümüdür; bu dokümantasyon kararlı API ve Native AOT / trimming doğrulaması iddiasında bulunmaz. Operasyonel kontrol listesi: [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md).
+> **Yayımlama durumu:** Önizleme `1.0.0-preview.1`, NuGet.org’da yayımlanmıştır: [SmartEnum 1.0.0-preview.1](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1). GitHub Release: [v1.0.0-preview.1](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1). Bu sürüm hâlâ bir önizleme sürümüdür; kararlı API **iddia edilmez**. Native AOT / trimming, belgelenen .NET 10 `linux-x64` Release tüketici senaryoları için doğrulanmıştır ([ROADMAP.md](ROADMAP.md) M2.11, [MANIFEST.md](MANIFEST.md) §6); diğer RID ve platformlar iddia edilmez. Operasyonel kontrol listesi: [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md).
 
 Amaçlanan tüketici referansı:
 

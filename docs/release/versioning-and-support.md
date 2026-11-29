@@ -26,6 +26,8 @@ While the package version includes a prerelease label such as `preview`:
 
 The current preview identifier targeted by this repository’s packaging work is `1.0.0-preview.1`, published on NuGet.org: [SmartEnum 1.0.0-preview.1](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1).
 
+Scoped Native AOT / trimming validation for documented .NET 10 `linux-x64` Release consumer scenarios (roadmap M2.11) does **not** change the package version, does **not** create a stable API guarantee, and does **not** by itself authorize a new NuGet publication. Unvalidated RIDs and platforms remain outside the support commitment of this preview.
+
 ## Stable releases
 
 After the first stable `1.0.0` (or later stable line):

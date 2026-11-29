@@ -73,17 +73,23 @@ Milestone 1, trimming ve Native AOT **hedefleriyle** uyumlu bir mimariyi doğrul
 ## AOT ve trimming etkileri
 
 - Mimari AOT/trimming dostu olacak şekilde **seçilmiştir**.
-- Milestone 1 Native AOT veya tam trim doğrulaması **iddia etmez**. Bunlar sonraki doğrulama aşamalarıdır.
+- Milestone 1 kendi başına Native AOT veya tam trim doğrulaması **iddia etmedi**.
+
+### Uygulama / doğrulama notu (M2.11)
+
+Sonraki ampirik doğrulama, belgelenen .NET 10 `linux-x64` Release NuGet-paket tüketici senaryolarında trimmed ve Native AOT publish/run başarısını gösterdi (runtime probe `PROBE_OK`; Actions koşusu [`46275499413`](https://github.com/fdeniz07/SmartEnum/actions/runs/46275499413)). Bu not yukarıdaki mimari kararı değiştirmez ve evrensel platform uyumluluğu iddia etmez. Bkz. `ROADMAP.md` (M2.11) ve `MANIFEST.md` §6.
 
 ## Geçici teknik seçimler (henüz ürün politikası olarak “Kabul edildi” değil)
 
 - SMARTENUM001 ve SMARTENUM002, bu karardaki ilk keşif tanılarıdır. SMARTENUM003, SMARTENUM004 ve SMARTENUM005 daha sonra ADR-003 ile kabul edildi. Beş tanı da uygulanmıştır. Bu ADR’deki keşif mimarisi değişmez.
-- Nihai NuGet paketleme şekli (tek paket vs Core + Generators).
 - `ISmartEnumGenerated<T>` uzun vadede `SmartEnum.Internal` içinde kalacak mı.
 - Nested türler ve açık generic alanlar için destek matrisi.
+- Tek paket NuGet topolojisi daha sonra ADR-006 ile kabul edildi (paketleme şekli için artık geçici değildir).
 
 ## Referanslar
 
 - `docs/design/SOURCE_GENERATOR.md`
 - `docs/design/SOURCE_GENERATOR.tr.md`
 - `ADR-002-instance-discovery.md`
+- `ROADMAP.md` (M2.11)
+- `MANIFEST.md` §6
