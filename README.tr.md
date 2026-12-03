@@ -152,7 +152,7 @@ System.Text.Json desteği, Core’un System.Text.Json bağımlılığı taşıma
 
 ## System.Text.Json entegrasyonu (`SmartEnum.SystemTextJson`)
 
-İsteğe bağlı paket kimliği **`SmartEnum.SystemTextJson`** (`src/SmartEnum.SystemTextJson`, TFM `net10.0`). Core’a referans verir ve SmartEnum domain tipleri için açık converter’lar sağlar. **Henüz NuGet.org’da yayımlanmamıştır**—sürüm kesilene kadar bu depodan (project reference) tüketilir.
+İsteğe bağlı paket kimliği **`SmartEnum.SystemTextJson`** (`src/SmartEnum.SystemTextJson`, TFM `net10.0`). Core’a referans verir ve SmartEnum domain tipleri için açık converter’lar sağlar. **Henüz NuGet.org’da yayımlanmamıştır**—sürüm kesilene kadar bu depodan (project reference) tüketilir. Yayımlama hazırlığı (paket meta verisi, CI doğrulama, ayrı workflow) [docs/release/nuget-stj-preview-checklist.md](docs/release/nuget-stj-preview-checklist.md) içinde belgelenir. Core Trusted Publishing bu paketi **yetkilendirmez**.
 
 ### Serileştirme modları
 
@@ -235,7 +235,7 @@ OrderInfo? result = JsonSerializer.Deserialize(json, context.OrderInfo);
 | Konu | Durum |
 | --- | --- |
 | Hedef framework | `net10.0` |
-| NuGet yayımı | **Yayımlanmadı** (yalnızca depo içi) |
+| NuGet yayımı | **Yayımlanmadı** (yalnızca depo içi enablement; [nuget-stj-preview-checklist.md](docs/release/nuget-stj-preview-checklist.md)) |
 | Value mode `TValue` | Yalnızca `int` ve `string` |
 | Bu paket için AOT | **Doğrulanmadı** — Core M2.11 iddialarını miras almayın |
 | Bu paket için trimming | **Doğrulanmadı** — Core M2.11 iddialarını miras almayın |
@@ -276,6 +276,7 @@ SmartEnum/
 │   ├── USAGE.md
 │   ├── USAGE.tr.md
 │   ├── release/nuget-preview-checklist.md
+│   ├── release/nuget-stj-preview-checklist.md
 │   ├── architecture/decisions/            # ADRs (ADR-006, ADR-007 dahil) + .tr.md karşılıkları
 │   └── design/
 │       ├── SOURCE_GENERATOR.md
@@ -283,6 +284,8 @@ SmartEnum/
 │       ├── REGISTRY.md
 │       └── REGISTRY.tr.md
 ├── .github/workflows/ci.yml
+├── .github/workflows/publish-nuget.yml
+├── .github/workflows/publish-nuget-stj.yml
 ├── global.json
 ├── LICENSE
 ├── README.md
@@ -295,7 +298,8 @@ SmartEnum/
 | Belge | İçerik |
 | --- | --- |
 | [docs/USAGE.tr.md](docs/USAGE.tr.md) | Tüketici kullanımı, lookup, equality, sınırlamalar |
-| [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) | Önizleme paket / sembol doğrulama kontrol listesi |
+| [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) | Core önizleme paket / sembol doğrulama kontrol listesi |
+| [docs/release/nuget-stj-preview-checklist.md](docs/release/nuget-stj-preview-checklist.md) | STJ önizleme paket / yayımlama hazırlık kontrol listesi (**yayımlanmadı**) |
 | [docs/release/versioning-and-support.md](docs/release/versioning-and-support.md) | SemVer ve destek beklentileri |
 | [docs/design/SOURCE_GENERATOR.tr.md](docs/design/SOURCE_GENERATOR.tr.md) | Generator tasarımı ve tanılama |
 | [docs/architecture/decisions/README.md](docs/architecture/decisions/README.md) | Kabul edilmiş ADR’ler |

@@ -43,7 +43,7 @@ Claims below are limited to what the repository currently evidences. Dates are o
 | Preview packaging metadata, symbols, CI pack smoke | **Implemented** | Commit `9fb6487` (`feat: prepare SmartEnum NuGet release packaging`); `.github/workflows/ci.yml` pack + verify steps |
 | Open-source community health files | **Implemented** | Squash commit `402866a` on `main` (`docs: add open source community health files`); PR [#2](https://github.com/fdeniz07/SmartEnum/pull/2) |
 | Native AOT and trimming validation (`linux-x64`) | **Implemented** | PR [#8](https://github.com/fdeniz07/SmartEnum/pull/8); Actions run [`46275499413`](https://github.com/fdeniz07/SmartEnum/actions/runs/46275499413); see M2.11 below |
-| System.Text.Json integration package (in-repo) | **Implemented** | [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md); `src/SmartEnum.SystemTextJson/`; tests under `tests/unit/SmartEnum.SystemTextJson.Tests/`; see M2.13 below — package not published to NuGet.org; STJ NativeAOT verification remains open |
+| System.Text.Json integration package (in-repo) | **Implemented** | [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md); `src/SmartEnum.SystemTextJson/`; tests under `tests/unit/SmartEnum.SystemTextJson.Tests/`; see M2.13 below — package **not published**; publish enablement checklist [docs/release/nuget-stj-preview-checklist.md](docs/release/nuget-stj-preview-checklist.md); STJ NativeAOT verification remains open |
 
 Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/SmartEnum.Generators/SmartEnumDiagnostics.cs`.
 
@@ -53,12 +53,14 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 
 | Field | Value |
 | --- | --- |
-| Status | **Implemented** — WP1–WP10.1 in-repo complete; NuGet.org publication of STJ not done; STJ NativeAOT verification open |
+| Status | **Implemented** — WP1–WP10.1 in-repo complete; M2.13-R2 WP1–WP4 publishing **enablement** in working tree; NuGet.org publication of STJ **not** done; STJ NativeAOT verification open |
 | Decision | [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md) (**Accepted**) |
 | Project | `src/SmartEnum.SystemTextJson/` (`net10.0`, PackageId `SmartEnum.SystemTextJson`) |
 | Tests | `tests/unit/SmartEnum.SystemTextJson.Tests/` |
 | Shipping version source | [`src/ShippingPackageVersion.props`](src/ShippingPackageVersion.props) (shared with Packaging) |
-| Branch work | Feature branch WP1–WP10.1 (not yet merged; STJ package **not** published) |
+| Publish workflow | [`.github/workflows/publish-nuget-stj.yml`](.github/workflows/publish-nuget-stj.yml) (tag `stj-v1.0.0-preview.1`; **not executed**) |
+| Checklist | [docs/release/nuget-stj-preview-checklist.md](docs/release/nuget-stj-preview-checklist.md) |
+| Branch work | M2.13 merged to `main`; R2 enablement awaits Product Owner commit/push authorization; STJ package **not** published |
 
 **Completed in-repo (WP1–WP10.1):**
 
@@ -72,15 +74,24 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 - Pack/consume validation: shipping dependency injects `SmartEnum` (not `SmartEnum.Core`); hardened concurrent-safe post-pack inject; clean local-feed consumer.
 - Shared shipping version via `ShippingPackageVersion.props`.
 - Documentation alignment: [README.md](README.md), [README.tr.md](README.tr.md), [MANIFEST.md](MANIFEST.md), this roadmap.
-- CI includes STJ unit tests (working-tree `ci.yml`); Core pack verify remains separate.
+- CI includes STJ unit tests; Core pack verify remains separate.
+
+**Completed in-repo (M2.13-R2 WP1–WP4 enablement — not a publication):**
+
+- STJ package metadata: PackageReadmeFile (root README), PackageIcon, PackageReleaseNotes, `IncludeSymbols=false`.
+- CI STJ pack to `artifacts/nuget-stj/`, nuspec/contents validation, clean local-feed consumer (`CONSUMER_OK`).
+- Independent publish workflow `publish-nuget-stj.yml` (OIDC / `nuget-production` / nupkg-only / no Core pack or push).
+- Separate release checklist documenting stages and manual Trusted Publishing prerequisite.
 
 **Still open:**
 
-- NuGet.org publication of `SmartEnum.SystemTextJson` (and any dedicated publish workflow / Trusted Publishing scope for that package id).
+- Manual WP5: NuGet.org Trusted Publishing policy for Package ID `SmartEnum.SystemTextJson`, Repository `fdeniz07/SmartEnum`, Workflow `publish-nuget-stj.yml`, Environment `nuget-production` (Core policy does **not** authorize STJ).
+- Product Owner authorization to commit/push enablement, then create tag `stj-v1.0.0-preview.1` and publish.
+- NuGet.org publication of `SmartEnum.SystemTextJson` and matching GitHub Release (post-publication docs = separate follow-up PR).
 - Native AOT verification **for the integration package** (explicit follow-up; local Windows lacks `clang` / `zlib1g-dev` for the Package IT linux-x64 AOT path). Core M2.11 evidence does **not** transfer.
 - Trimming verification **for the integration package** (not claimed; Core trim evidence does **not** transfer).
 
-**Not claimed by this milestone:** Serialization-only source generation; converter factory; attribute-based registration; universal `TValue` Value mode; STJ NativeAOT; STJ trimming.
+**Not claimed by this milestone:** Serialization-only source generation; converter factory; attribute-based registration; universal `TValue` Value mode; STJ NativeAOT; STJ trimming; STJ NuGet.org publication.
 
 ### M2.10 — First NuGet.org Preview Publish
 
@@ -154,7 +165,7 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 
 | Milestone | Status | Notes |
 | --- | --- | --- |
-| NuGet.org publication of `SmartEnum.SystemTextJson` | **Planned** | In-repo pack/consume done under M2.13; org publish not started. |
+| NuGet.org publication of `SmartEnum.SystemTextJson` | **Planned** | M2.13-R2 enablement (workflow + CI + checklist) in-repo; WP5 Trusted Publishing + tag/publish not done. |
 | Additional RID / platform AOT-trim validation (Core) | **Planned** | Expand beyond the validated Core `linux-x64` matrix; see [MANIFEST.md](MANIFEST.md). |
 | Native AOT verification for `SmartEnum.SystemTextJson` | **Planned** | Explicit open follow-up; separate from Core M2.11; do not claim STJ AOT. |
 | Trimming verification for `SmartEnum.SystemTextJson` | **Planned** | Explicit open follow-up; do not claim STJ trimming. |

@@ -56,6 +56,158 @@ jobs:
       - name: Pack shipping package
         run: dotnet pack src/SmartEnum.Packaging/SmartEnum.Packaging.csproj -c Release --no-build -o artifacts/nuget
 
+      - name: Pack System.Text.Json package
+        run: dotnet pack src/SmartEnum.SystemTextJson/SmartEnum.SystemTextJson.csproj -c Release --no-build -o artifacts/nuget-stj
+
+      - name: Verify System.Text.Json package artifacts
+        run: |
+          set -euo pipefail
+          NUPKG="artifacts/nuget-stj/SmartEnum.SystemTextJson.1.0.0-preview.1.nupkg"
+          test -f "$NUPKG"
+          mapfile -t ALL_NUPKG < <(find artifacts/nuget-stj -maxdepth 1 -type f -name '*.nupkg' | sort)
+          mapfile -t ALL_SNUPKG < <(find artifacts/nuget-stj -maxdepth 1 -type f -name '*.snupkg' | sort)
+          if [[ "${#ALL_NUPKG[@]}" -ne 1 || "${ALL_NUPKG[0]}" != "$NUPKG" ]]; then
+            echo "Unexpected STJ nupkg set: ${ALL_NUPKG[*]-}"
+            exit 1
+          fi
+          if [[ "${#ALL_SNUPKG[@]}" -ne 0 ]]; then
+            echo "STJ pack must not produce snupkg files: ${ALL_SNUPKG[*]-}"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          import zipfile
+          from pathlib import Path
+
+          package_id = "SmartEnum.SystemTextJson"
+          version = "1.0.0-preview.1"
+          nupkg = Path(f"artifacts/nuget-stj/{package_id}.{version}.nupkg")
+
+          required_nupkg = {
+              "lib/net10.0/SmartEnum.SystemTextJson.dll",
+              "lib/net10.0/SmartEnum.SystemTextJson.xml",
+              "README.md",
+              "package-icon.png",
+          }
+          expected_nupkg_binaries = [
+              "lib/net10.0/SmartEnum.SystemTextJson.dll",
+          ]
+
+          def local_name(tag):
+              return tag.rsplit("}", 1)[-1]
+
+          def read_names(path):
+              with zipfile.ZipFile(path) as archive:
+                  return {entry.replace("\\", "/") for entry in archive.namelist()}
+
+          def read_metadata(path):
+              with zipfile.ZipFile(path) as archive:
+                  entry_name = next(name for name in archive.namelist() if name.endswith(".nuspec"))
+                  root = ET.fromstring(archive.read(entry_name))
+              for child in list(root):
+                  if local_name(child.tag) == "metadata":
+                      return child
+              raise SystemExit(f"{path} is missing nuspec metadata")
+
+          names = read_names(nupkg)
+          missing = sorted(required_nupkg - names)
+          if missing:
+              raise SystemExit(f"STJ nupkg missing entries: {missing}")
+          for name in names:
+              if (
+                  "Packaging.dll" in name
+                  or "Microsoft.CodeAnalysis" in name
+                  or "SmartEnum.Core" in name
+                  or name == "lib/net10.0/SmartEnum.dll"
+                  or name.endswith("/SmartEnum.dll")
+              ):
+                  raise SystemExit(f"STJ nupkg contains forbidden entry: {name}")
+          binaries = sorted(
+              name for name in names if name.lower().endswith((".dll", ".pdb"))
+          )
+          if binaries != expected_nupkg_binaries:
+              raise SystemExit(f"STJ nupkg dll/pdb mismatch: {binaries}")
+
+          metadata = read_metadata(nupkg)
+          fields = {local_name(child.tag): child for child in list(metadata)}
+          if fields.get("id") is None or (fields["id"].text or "").strip() != package_id:
+              raise SystemExit(f"STJ nupkg id is not {package_id}")
+          if fields.get("version") is None or (fields["version"].text or "").strip() != version:
+              raise SystemExit(f"STJ nupkg version is not {version}")
+
+          dependencies = fields.get("dependencies")
+          if dependencies is None:
+              raise SystemExit("STJ nupkg is missing dependencies")
+          groups = [
+              child for child in list(dependencies)
+              if local_name(child.tag) == "group"
+          ]
+          net10_groups = [
+              group for group in groups
+              if group.attrib.get("targetFramework") == "net10.0"
+          ]
+          if len(net10_groups) != 1:
+              raise SystemExit(f"Expected one net10.0 dependency group, found {len(net10_groups)}")
+          deps = [
+              child for child in list(net10_groups[0])
+              if local_name(child.tag) == "dependency"
+          ]
+          if len(deps) != 1:
+              raise SystemExit(f"Expected exactly one dependency, found {len(deps)}")
+          dep = deps[0]
+          if dep.attrib.get("id") != "SmartEnum":
+              raise SystemExit(f"Unexpected dependency id: {dep.attrib.get('id')}")
+          if dep.attrib.get("version") != version:
+              raise SystemExit(f"Unexpected dependency version: {dep.attrib.get('version')}")
+          if any(d.attrib.get("id") == "SmartEnum.Core" for d in deps):
+              raise SystemExit("STJ nupkg must not depend on SmartEnum.Core")
+          print("STJ package layout smoke validation passed.")
+          PY
+
+      - name: Clean consumer (local feed Core + STJ)
+        run: |
+          set -euo pipefail
+          CORE_NUPKG="artifacts/nuget/SmartEnum.1.0.0-preview.1.nupkg"
+          STJ_NUPKG="artifacts/nuget-stj/SmartEnum.SystemTextJson.1.0.0-preview.1.nupkg"
+          test -f "$CORE_NUPKG"
+          test -f "$STJ_NUPKG"
+          CONSUMER_ROOT="${RUNNER_TEMP}/smartenum-stj-ci-consumer"
+          rm -rf "$CONSUMER_ROOT"
+          mkdir -p "$CONSUMER_ROOT/feed"
+          cp "$CORE_NUPKG" "$STJ_NUPKG" "$CONSUMER_ROOT/feed/"
+          cat > "$CONSUMER_ROOT/nuget.config" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="local" value="./feed" />
+            </packageSources>
+          </configuration>
+          EOF
+          cat > "$CONSUMER_ROOT/Consumer.csproj" <<'EOF'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <OutputType>Exe</OutputType>
+              <TargetFramework>net10.0</TargetFramework>
+              <ImplicitUsings>enable</ImplicitUsings>
+              <Nullable>enable</Nullable>
+            </PropertyGroup>
+            <ItemGroup>
+              <PackageReference Include="SmartEnum" Version="1.0.0-preview.1" />
+              <PackageReference Include="SmartEnum.SystemTextJson" Version="1.0.0-preview.1" />
+            </ItemGroup>
+          </Project>
+          EOF
+          cat > "$CONSUMER_ROOT/Program.cs" <<'EOF'
+          using SmartEnum.SystemTextJson;
+          Console.WriteLine("CONSUMER_OK");
+          EOF
+          dotnet restore "$CONSUMER_ROOT/Consumer.csproj" --configfile "$CONSUMER_ROOT/nuget.config"
+          dotnet build "$CONSUMER_ROOT/Consumer.csproj" -c Release --no-restore
+          OUTPUT="$(dotnet run --project "$CONSUMER_ROOT/Consumer.csproj" -c Release --no-build)"
+          echo "$OUTPUT"
+          echo "$OUTPUT" | grep -F "CONSUMER_OK"
+
       - name: Verify package artifacts
         run: |
           set -euo pipefail
