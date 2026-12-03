@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\ShippingPackageVersion.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SmartEnum.SystemTextJson</RootNamespace>
+    <AssemblyName>SmartEnum.SystemTextJson</AssemblyName>
+    <PackageId>SmartEnum.SystemTextJson</PackageId>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Authors>Fatih Deniz</Authors>
+    <Copyright>Copyright (c) Fatih Deniz</Copyright>
+    <Description>System.Text.Json converters for SmartEnum domain types.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/fdeniz07/SmartEnum</PackageProjectUrl>
+    <PackageTags>smartenum;enum;dotnet;json;system-text-json</PackageTags>
+    <RepositoryUrl>https://github.com/fdeniz07/SmartEnum</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+  </PropertyGroup>
+
+  <!--
+    ADR-007 integration package. System.Text.Json comes from the .NET 10 shared framework (net10.0).
+    Core must remain free of System.Text.Json dependencies.
+
+    Shipping Core identity is PackageId SmartEnum (ADR-006 / SmartEnum.Packaging).
+    Core's project PackageId is the non-shipping SmartEnum.Core restore id only.
+    A plain ProjectReference would pack a dependency on SmartEnum.Core (wrong, non-shipping).
+    Suppress that pack dependency and inject the shipping SmartEnum dependency after Pack.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\SmartEnum\SmartEnum.csproj">
+      <!-- Keep compile/runtime flow for in-repo consumers; only suppress the pack dependency. -->
+      <SuppressDependencyWhenPacking>true</SuppressDependencyWhenPacking>
+    </ProjectReference>
+  </ItemGroup>
+
+  <!--
+    Invoked automatically by `dotnet pack` via AfterTargets=Pack (no manual script step).
+    PackageVersion comes from src/ShippingPackageVersion.props (shared with SmartEnum.Packaging).
+  -->
+  <Target Name="InjectShippingSmartEnumDependency"
+          AfterTargets="Pack"
+          DependsOnTargets="_GetAbsoluteOutputPathsForPack">
+    <PropertyGroup>
+      <_StjNupkgPath>$([System.IO.Path]::Combine('$(PackageOutputAbsolutePath)', '$(PackageId).$(PackageVersion).nupkg'))</_StjNupkgPath>
+      <_InjectScript>$(MSBuildThisFileDirectory)inject-shipping-dependency.ps1</_InjectScript>
+      <_PowerShellExe Condition="'$(PowerShellExe)' == '' and Exists('$(ProgramFiles)\PowerShell\7\pwsh.exe')">$(ProgramFiles)\PowerShell\7\pwsh.exe</_PowerShellExe>
+      <_PowerShellExe Condition="'$(PowerShellExe)' == ''">pwsh</_PowerShellExe>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="!$([System.IO.File]::Exists('$(_PowerShellExe)')) and '$(OS)' == 'Windows_NT'">
+      <_PowerShellExe>powershell</_PowerShellExe>
+    </PropertyGroup>
+
+    <Error Condition="'$(PackageOutputAbsolutePath)' == ''" Text="PackageOutputAbsolutePath is empty; cannot inject shipping SmartEnum dependency." />
+    <Error Condition="'$(PackageVersion)' == ''" Text="PackageVersion is empty; cannot inject shipping SmartEnum dependency version." />
+    <Error Condition="!Exists('$(_StjNupkgPath)')" Text="Expected package was not produced: $(_StjNupkgPath)" />
+    <Error Condition="!Exists('$(_InjectScript)')" Text="Missing dependency injection script: $(_InjectScript)" />
+
+    <Exec Command="&quot;$(_PowerShellExe)&quot; -NoProfile -File &quot;$(_InjectScript)&quot; -NupkgPath &quot;$(_StjNupkgPath)&quot; -DependencyId SmartEnum -DependencyVersion &quot;$(PackageVersion)&quot; -TargetFramework net10.0"
+          LogStandardErrorAsError="true" />
+  </Target>
+
+</Project>

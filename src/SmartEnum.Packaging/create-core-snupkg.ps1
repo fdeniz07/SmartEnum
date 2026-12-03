@@ -4,7 +4,9 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $CorePdbPath,
     [Parameter(Mandatory = $true)]
-    [string] $SymbolPackagePath
+    [string] $SymbolPackagePath,
+    [Parameter(Mandatory = $true)]
+    [string] $ExpectedPackageVersion
 )
 
 $ErrorActionPreference = 'Stop'
@@ -18,7 +20,9 @@ if ($null -eq $PSVersionTable -or [int]$PSVersionTable.PSVersion.Major -lt 5) {
 }
 
 $ExpectedPackageId = 'SmartEnum'
-$ExpectedPackageVersion = '1.0.0-preview.1'
+if ([string]::IsNullOrWhiteSpace($ExpectedPackageVersion)) {
+    throw 'ExpectedPackageVersion is required.'
+}
 $ExpectedDllEntry = 'lib/net10.0/SmartEnum.dll'
 $ExpectedPdbEntry = 'lib/net10.0/SmartEnum.pdb'
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false

@@ -15,13 +15,18 @@ public sealed class HarnessInfrastructureTests
     [Fact]
     public void Canonical_package_version_is_resolved_from_packaging_project()
     {
-        string packagingProjectText = File.ReadAllText(_fixture.PackagingProjectPath);
+        string packagingDir = Path.GetDirectoryName(_fixture.PackagingProjectPath)
+            ?? throw new InvalidOperationException("Packaging project directory could not be resolved.");
+        string versionPropsPath = Path.GetFullPath(Path.Combine(packagingDir, "..", "ShippingPackageVersion.props"));
+        Assert.True(File.Exists(versionPropsPath), $"Missing shared version props: {versionPropsPath}");
+
+        string versionPropsText = File.ReadAllText(versionPropsPath);
         Match versionMatch = Regex.Match(
-            packagingProjectText,
+            versionPropsText,
             "<Version>\\s*([^<]+?)\\s*</Version>",
             RegexOptions.CultureInvariant);
 
-        Assert.True(versionMatch.Success, "Could not find <Version> in SmartEnum.Packaging.csproj.");
+        Assert.True(versionMatch.Success, $"Could not find <Version> in {versionPropsPath}.");
         Assert.Equal(versionMatch.Groups[1].Value.Trim(), _fixture.PackageVersion);
     }
 

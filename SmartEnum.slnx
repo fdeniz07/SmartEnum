@@ -3,6 +3,7 @@
     <Project Path="src/SmartEnum.Generators/SmartEnum.Generators.csproj" />
     <Project Path="src/SmartEnum/SmartEnum.csproj" />
     <Project Path="src/SmartEnum.Packaging/SmartEnum.Packaging.csproj" />
+    <Project Path="src/SmartEnum.SystemTextJson/SmartEnum.SystemTextJson.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/generators/">
@@ -14,5 +15,6 @@
   </Folder>
   <Folder Name="/tests/unit/">
     <Project Path="tests/unit/SmartEnum.Tests/SmartEnum.Tests.csproj" />
+    <Project Path="tests/unit/SmartEnum.SystemTextJson.Tests/SmartEnum.SystemTextJson.Tests.csproj" />
   </Folder>
 </Solution>

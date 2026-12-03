@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\ShippingPackageVersion.props" />
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>SmartEnum.Packaging</AssemblyName>
@@ -7,7 +9,6 @@
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <PackageId>SmartEnum</PackageId>
-    <Version>1.0.0-preview.1</Version>
     <Authors>Fatih Deniz</Authors>
     <Copyright>Copyright (c) Fatih Deniz</Copyright>
     <Description>Lightweight Smart Enum for .NET</Description>
@@ -126,7 +127,7 @@
     <Error Condition="!Exists('$(_NupkgPath)')" Text="Expected package was not produced: $(_NupkgPath)" />
     <Error Condition="'$(_ShippingCorePdb)' == '' or !Exists('$(_ShippingCorePdb)')" Text="Core PDB path was not captured for symbol package creation." />
 
-    <Exec Command="&quot;$(_PowerShellExe)&quot; -NoProfile -File &quot;$(_CreateScript)&quot; -NupkgPath &quot;$(_NupkgPath)&quot; -CorePdbPath &quot;$(_ShippingCorePdb)&quot; -SymbolPackagePath &quot;$(_SnupkgPath)&quot;" />
+    <Exec Command="&quot;$(_PowerShellExe)&quot; -NoProfile -File &quot;$(_CreateScript)&quot; -NupkgPath &quot;$(_NupkgPath)&quot; -CorePdbPath &quot;$(_ShippingCorePdb)&quot; -SymbolPackagePath &quot;$(_SnupkgPath)&quot; -ExpectedPackageVersion &quot;$(PackageVersion)&quot;" />
   </Target>
 
 </Project>
