@@ -43,10 +43,44 @@ Claims below are limited to what the repository currently evidences. Dates are o
 | Preview packaging metadata, symbols, CI pack smoke | **Implemented** | Commit `9fb6487` (`feat: prepare SmartEnum NuGet release packaging`); `.github/workflows/ci.yml` pack + verify steps |
 | Open-source community health files | **Implemented** | Squash commit `402866a` on `main` (`docs: add open source community health files`); PR [#2](https://github.com/fdeniz07/SmartEnum/pull/2) |
 | Native AOT and trimming validation (`linux-x64`) | **Implemented** | PR [#8](https://github.com/fdeniz07/SmartEnum/pull/8); Actions run [`46275499413`](https://github.com/fdeniz07/SmartEnum/actions/runs/46275499413); see M2.11 below |
+| System.Text.Json integration package (in-repo) | **Implemented** | [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md); `src/SmartEnum.SystemTextJson/`; tests under `tests/unit/SmartEnum.SystemTextJson.Tests/`; see M2.13 below — package not published to NuGet.org; STJ NativeAOT verification remains open |
 
 Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/SmartEnum.Generators/SmartEnumDiagnostics.cs`.
 
 ## Current milestone
+
+### M2.13 — System.Text.Json integration package
+
+| Field | Value |
+| --- | --- |
+| Status | **Implemented** — WP1–WP10.1 in-repo complete; NuGet.org publication of STJ not done; STJ NativeAOT verification open |
+| Decision | [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md) (**Accepted**) |
+| Project | `src/SmartEnum.SystemTextJson/` (`net10.0`, PackageId `SmartEnum.SystemTextJson`) |
+| Tests | `tests/unit/SmartEnum.SystemTextJson.Tests/` |
+| Shipping version source | [`src/ShippingPackageVersion.props`](src/ShippingPackageVersion.props) (shared with Packaging) |
+| Branch work | Feature branch WP1–WP10.1 (not yet merged; STJ package **not** published) |
+
+**Completed in-repo (WP1–WP10.1):**
+
+- Separate package scaffolding (Core remains free of System.Text.Json).
+- Generic `SmartEnumJsonConverter<TEnum, TValue>` with Name (default) and Value modes.
+- Value mode limited to `int` and `string` `TValue`.
+- `AddSmartEnumConverter` registration extension with duplicate / `CanConvert` protection.
+- Permanent unit and integration tests (Name/Value, registration, null, Core exception propagation).
+- Metadata `JsonSerializerContext` integration (DTO properties + collections).
+- Metadata + Serialization source-generation smoke test (metadata-path / converter behavior; fast path **not** claimed).
+- Pack/consume validation: shipping dependency injects `SmartEnum` (not `SmartEnum.Core`); hardened concurrent-safe post-pack inject; clean local-feed consumer.
+- Shared shipping version via `ShippingPackageVersion.props`.
+- Documentation alignment: [README.md](README.md), [README.tr.md](README.tr.md), [MANIFEST.md](MANIFEST.md), this roadmap.
+- CI includes STJ unit tests (working-tree `ci.yml`); Core pack verify remains separate.
+
+**Still open:**
+
+- NuGet.org publication of `SmartEnum.SystemTextJson` (and any dedicated publish workflow / Trusted Publishing scope for that package id).
+- Native AOT verification **for the integration package** (explicit follow-up; local Windows lacks `clang` / `zlib1g-dev` for the Package IT linux-x64 AOT path). Core M2.11 evidence does **not** transfer.
+- Trimming verification **for the integration package** (not claimed; Core trim evidence does **not** transfer).
+
+**Not claimed by this milestone:** Serialization-only source generation; converter factory; attribute-based registration; universal `TValue` Value mode; STJ NativeAOT; STJ trimming.
 
 ### M2.10 — First NuGet.org Preview Publish
 
@@ -120,9 +154,11 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 
 | Milestone | Status | Notes |
 | --- | --- | --- |
-| Additional RID / platform AOT-trim validation | **Planned** | Expand beyond the validated `linux-x64` matrix; see [MANIFEST.md](MANIFEST.md). |
-| `SmartEnum.SystemTextJson` integration package | **Planned** | Mentioned in [README.md](README.md) as not in this repository; not implemented in Core. |
-| `SmartEnum.EntityFrameworkCore` integration package | **Planned** | Same as above. |
+| NuGet.org publication of `SmartEnum.SystemTextJson` | **Planned** | In-repo pack/consume done under M2.13; org publish not started. |
+| Additional RID / platform AOT-trim validation (Core) | **Planned** | Expand beyond the validated Core `linux-x64` matrix; see [MANIFEST.md](MANIFEST.md). |
+| Native AOT verification for `SmartEnum.SystemTextJson` | **Planned** | Explicit open follow-up; separate from Core M2.11; do not claim STJ AOT. |
+| Trimming verification for `SmartEnum.SystemTextJson` | **Planned** | Explicit open follow-up; do not claim STJ trimming. |
+| `SmartEnum.EntityFrameworkCore` integration package | **Planned** | Not implemented in this repository. |
 
 ## Deferred capabilities
 
@@ -140,7 +176,7 @@ Generator diagnostics **SMARTENUM001–SMARTENUM006** are implemented in `src/Sm
 
 | Gap | Status | Notes |
 | --- | --- | --- |
-| Version string duplication | **Partial** | `1.0.0-preview.1` is hardcoded in `src/SmartEnum.Packaging/SmartEnum.Packaging.csproj`, `src/SmartEnum.Packaging/create-core-snupkg.ps1`, `.github/workflows/ci.yml`, and `.github/workflows/publish-nuget.yml`. Package integration tests resolve the version from Packaging.csproj via `PackageConsumerFixture.ResolveCanonicalPackageVersion` (not a separate hardcoded source). Canonical shipping version is Packaging.csproj; centralization is not done yet. |
+| Version string duplication | **Partial** | Canonical shipping version is [`src/ShippingPackageVersion.props`](src/ShippingPackageVersion.props) (imported by Packaging + SystemTextJson). Package IT resolves via that props file. Remaining literals: `.github/workflows/ci.yml` artifact paths / snupkg checks, and tag/expected-version constants in `.github/workflows/publish-nuget.yml`. |
 | Nested SmartEnum domains | **Unsupported (SMARTENUM006)** | Nested domains are rejected by the generator; no source is emitted ([README.md](README.md), [USAGE.md](docs/USAGE.md)). |
 | Open-generic domains | Unsupported | Not supported today ([README.md](README.md), [USAGE.md](docs/USAGE.md)). |
 

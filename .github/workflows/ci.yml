@@ -41,6 +41,9 @@ jobs:
       - name: Test Core
         run: dotnet test tests/unit/SmartEnum.Tests/SmartEnum.Tests.csproj -c Release --no-build
 
+      - name: Test System.Text.Json
+        run: dotnet test tests/unit/SmartEnum.SystemTextJson.Tests/SmartEnum.SystemTextJson.Tests.csproj -c Release --no-build
+
       - name: Test Generator
         run: dotnet test tests/generators/SmartEnum.Generators.Tests/SmartEnum.Generators.Tests.csproj -c Release --no-build
 

@@ -1201,23 +1201,49 @@ public sealed class PackageConsumerFixture : IAsyncLifetime
 
     private static string ResolveCanonicalPackageVersion(string packagingProjectPath)
     {
-        string text = File.ReadAllText(packagingProjectPath);
+        // Prefer the shared shipping version props (imported by Packaging + SystemTextJson).
+        string? propsPath = ResolveShippingPackageVersionPropsPath(packagingProjectPath);
+        string text;
+        string sourcePath;
+        if (propsPath is not null)
+        {
+            text = File.ReadAllText(propsPath);
+            sourcePath = propsPath;
+        }
+        else
+        {
+            text = File.ReadAllText(packagingProjectPath);
+            sourcePath = packagingProjectPath;
+        }
+
         Match match = Regex.Match(
             text,
             "<Version>\\s*([^<]+?)\\s*</Version>",
             RegexOptions.CultureInvariant);
         if (!match.Success)
         {
-            throw new InvalidOperationException($"Could not resolve <Version> from {packagingProjectPath}.");
+            throw new InvalidOperationException($"Could not resolve <Version> from {sourcePath}.");
         }
 
         string version = match.Groups[1].Value.Trim();
         if (string.IsNullOrWhiteSpace(version))
         {
-            throw new InvalidOperationException($"Packaging version was empty in {packagingProjectPath}.");
+            throw new InvalidOperationException($"Packaging version was empty in {sourcePath}.");
         }
 
         return version;
+    }
+
+    private static string? ResolveShippingPackageVersionPropsPath(string packagingProjectPath)
+    {
+        string? packagingDir = Path.GetDirectoryName(packagingProjectPath);
+        if (string.IsNullOrWhiteSpace(packagingDir))
+        {
+            return null;
+        }
+
+        string propsPath = Path.GetFullPath(Path.Combine(packagingDir, "..", "ShippingPackageVersion.props"));
+        return File.Exists(propsPath) ? propsPath : null;
     }
 
     public sealed record CommandResult(

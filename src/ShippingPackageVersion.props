@@ -1,0 +1,9 @@
+<Project>
+  <!--
+    Single shipping package version for SmartEnum (Packaging) and SmartEnum.SystemTextJson.
+    Keep PackageId definitions in the individual packable projects.
+  -->
+  <PropertyGroup>
+    <Version>1.0.0-preview.1</Version>
+  </PropertyGroup>
+</Project>
