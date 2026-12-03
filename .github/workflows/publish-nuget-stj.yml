@@ -1,0 +1,382 @@
+# First NuGet.org preview publish for SmartEnum.SystemTextJson 1.0.0-preview.1.
+# Trigger: exact git tag only. No branch push, PR, or workflow_dispatch publish path.
+# Independent of Core publish-nuget.yml — does not pack or push SmartEnum.
+#
+# Third-party actions are pinned to the same full commit SHAs as publish-nuget.yml:
+#   actions/checkout@v5.1.0
+#     -> fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+#   actions/setup-dotnet@v6.1.0
+#     -> 0f4a354dd5547a28c70b7853dbd95d5b67886e73
+#   actions/upload-artifact@v6.0.0
+#     -> b7c566a772e6b6bfb58ed0dc250532a479d7789f
+#   actions/download-artifact@v7.0.0
+#     -> 37930b1c2abaa49bbe596cd826c3c89aef350131
+#   NuGet/login@v1.2.0
+#     -> 8d196754b4036150537f80ac539e15c2f1028841
+
+name: Publish NuGet STJ
+
+'on':
+  push:
+    tags:
+      - stj-v1.0.0-preview.1
+
+concurrency:
+  group: nuget-publish-stj-v1.0.0-preview.1
+  cancel-in-progress: false
+
+env:
+  EXPECTED_TAG: stj-v1.0.0-preview.1
+  EXPECTED_PACKAGE_ID: SmartEnum.SystemTextJson
+  EXPECTED_VERSION: 1.0.0-preview.1
+  ARTIFACT_NAME: nuget-smartenum-systemtextjson-1.0.0-preview.1
+  NUGET_SOURCE: https://api.nuget.org/v3/index.json
+
+jobs:
+  validate:
+    name: Validate and pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout tagged commit
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag identity
+        run: |
+          set -euo pipefail
+          echo "github.ref=${GITHUB_REF}"
+          echo "github.ref_name=${GITHUB_REF_NAME}"
+          echo "github.sha=${GITHUB_SHA}"
+          if [[ "${GITHUB_REF}" != "refs/tags/${EXPECTED_TAG}" ]]; then
+            echo "Ref must be refs/tags/${EXPECTED_TAG}; got ${GITHUB_REF}"
+            exit 1
+          fi
+          if [[ "${GITHUB_REF_NAME}" != "${EXPECTED_TAG}" ]]; then
+            echo "Tag name must be ${EXPECTED_TAG}; got ${GITHUB_REF_NAME}"
+            exit 1
+          fi
+          # Do not derive package version from the tag (stj-v... is not SemVer).
+          if [[ "${EXPECTED_VERSION}" != *-* ]]; then
+            echo "Expected preview version must contain a prerelease label."
+            exit 1
+          fi
+
+      - name: Validate tagged commit is on protected main
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "Tagged commit ${GITHUB_SHA} is not reachable from origin/main."
+            echo "Refusing to publish a tag outside protected main history."
+            exit 1
+          fi
+          echo "Tagged commit is an ancestor of origin/main."
+
+      - name: Validate STJ package identity and version source of truth
+        run: |
+          set -euo pipefail
+          python3 - <<PY
+          import re
+          from pathlib import Path
+          expected_id = "${EXPECTED_PACKAGE_ID}"
+          expected_version = "${EXPECTED_VERSION}"
+          stj = Path("src/SmartEnum.SystemTextJson/SmartEnum.SystemTextJson.csproj").read_text(encoding="utf-8")
+          version_props = Path("src/ShippingPackageVersion.props").read_text(encoding="utf-8")
+          package_id = re.search(r"<PackageId>\s*([^<]+?)\s*</PackageId>", stj)
+          version = re.search(r"<Version>\s*([^<]+?)\s*</Version>", version_props)
+          if package_id is None or package_id.group(1).strip() != expected_id:
+              raise SystemExit(f"PackageId mismatch: {package_id.group(1) if package_id else None}")
+          if version is None or version.group(1).strip() != expected_version:
+              raise SystemExit(f"Version mismatch: {version.group(1) if version else None}")
+          print(f"PackageId={expected_id} Version={expected_version} OK (STJ csproj + ShippingPackageVersion.props)")
+          PY
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore SmartEnum.slnx
+
+      - name: Build (Release)
+        run: dotnet build SmartEnum.slnx -c Release --no-restore
+
+      - name: Test Core
+        run: dotnet test tests/unit/SmartEnum.Tests/SmartEnum.Tests.csproj -c Release --no-build
+
+      - name: Test System.Text.Json
+        run: dotnet test tests/unit/SmartEnum.SystemTextJson.Tests/SmartEnum.SystemTextJson.Tests.csproj -c Release --no-build
+
+      - name: Test Generator
+        run: dotnet test tests/generators/SmartEnum.Generators.Tests/SmartEnum.Generators.Tests.csproj -c Release --no-build
+
+      - name: Test Generator Integration
+        run: dotnet test tests/integration/SmartEnum.Generator.IntegrationTests/SmartEnum.Generator.IntegrationTests.csproj -c Release --no-build
+
+      - name: Test NuGet Package Integration
+        run: dotnet test tests/integration/SmartEnum.Package.IntegrationTests/SmartEnum.Package.IntegrationTests.csproj -c Release --no-build
+
+      - name: Pack System.Text.Json package
+        run: dotnet pack src/SmartEnum.SystemTextJson/SmartEnum.SystemTextJson.csproj -c Release --no-build -o artifacts/nuget-stj
+
+      - name: Verify STJ package artifacts
+        run: |
+          set -euo pipefail
+          NUPKG="artifacts/nuget-stj/${EXPECTED_PACKAGE_ID}.${EXPECTED_VERSION}.nupkg"
+          test -f "$NUPKG"
+          mapfile -t ALL_NUPKG < <(find artifacts/nuget-stj -maxdepth 1 -type f -name '*.nupkg' | sort)
+          mapfile -t ALL_SNUPKG < <(find artifacts/nuget-stj -maxdepth 1 -type f -name '*.snupkg' | sort)
+          if [[ "${#ALL_NUPKG[@]}" -ne 1 || "${ALL_NUPKG[0]}" != "$NUPKG" ]]; then
+            echo "Unexpected nupkg set: ${ALL_NUPKG[*]-}"
+            exit 1
+          fi
+          if [[ "${#ALL_SNUPKG[@]}" -ne 0 ]]; then
+            echo "STJ publish must not produce snupkg files: ${ALL_SNUPKG[*]-}"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          import zipfile
+          from pathlib import Path
+
+          package_id = os.environ["EXPECTED_PACKAGE_ID"]
+          version = os.environ["EXPECTED_VERSION"]
+          nupkg = Path(f"artifacts/nuget-stj/{package_id}.{version}.nupkg")
+
+          required_nupkg = {
+              "lib/net10.0/SmartEnum.SystemTextJson.dll",
+              "lib/net10.0/SmartEnum.SystemTextJson.xml",
+              "README.md",
+              "package-icon.png",
+          }
+          expected_nupkg_binaries = [
+              "lib/net10.0/SmartEnum.SystemTextJson.dll",
+          ]
+
+          def local_name(tag):
+              return tag.rsplit("}", 1)[-1]
+
+          def read_names(path):
+              with zipfile.ZipFile(path) as archive:
+                  return {entry.replace("\\", "/") for entry in archive.namelist()}
+
+          def read_metadata(path):
+              with zipfile.ZipFile(path) as archive:
+                  entry_name = next(name for name in archive.namelist() if name.endswith(".nuspec"))
+                  root = ET.fromstring(archive.read(entry_name))
+              for child in list(root):
+                  if local_name(child.tag) == "metadata":
+                      return child
+              raise SystemExit(f"{path} is missing nuspec metadata")
+
+          names = read_names(nupkg)
+          missing = sorted(required_nupkg - names)
+          if missing:
+              raise SystemExit(f"nupkg missing entries: {missing}")
+          for name in names:
+              if (
+                  "Packaging.dll" in name
+                  or "Microsoft.CodeAnalysis" in name
+                  or "SmartEnum.Core" in name
+                  or name == "lib/net10.0/SmartEnum.dll"
+                  or name.endswith("/SmartEnum.dll")
+              ):
+                  raise SystemExit(f"nupkg contains forbidden entry: {name}")
+          binaries = sorted(
+              name for name in names if name.lower().endswith((".dll", ".pdb"))
+          )
+          if binaries != expected_nupkg_binaries:
+              raise SystemExit(f"nupkg dll/pdb mismatch: {binaries}")
+
+          metadata = read_metadata(nupkg)
+          fields = {local_name(child.tag): child for child in list(metadata)}
+          if fields.get("id") is None or (fields["id"].text or "").strip() != package_id:
+              raise SystemExit(f"nupkg id is not {package_id}")
+          if fields.get("version") is None or (fields["version"].text or "").strip() != version:
+              raise SystemExit(f"nupkg version is not {version}")
+
+          dependencies = fields.get("dependencies")
+          if dependencies is None:
+              raise SystemExit("nupkg is missing dependencies")
+          groups = [
+              child for child in list(dependencies)
+              if local_name(child.tag) == "group"
+          ]
+          net10_groups = [
+              group for group in groups
+              if group.attrib.get("targetFramework") == "net10.0"
+          ]
+          if len(net10_groups) != 1:
+              raise SystemExit(f"Expected one net10.0 dependency group, found {len(net10_groups)}")
+          deps = [
+              child for child in list(net10_groups[0])
+              if local_name(child.tag) == "dependency"
+          ]
+          if len(deps) != 1:
+              raise SystemExit(f"Expected exactly one dependency, found {len(deps)}")
+          dep = deps[0]
+          if dep.attrib.get("id") != "SmartEnum":
+              raise SystemExit(f"Unexpected dependency id: {dep.attrib.get('id')}")
+          if dep.attrib.get("version") != version:
+              raise SystemExit(f"Unexpected dependency version: {dep.attrib.get('version')}")
+          print("STJ package layout smoke validation passed.")
+          PY
+
+      - name: Generate SHA-256 checksums
+        run: |
+          set -euo pipefail
+          cd artifacts/nuget-stj
+          sha256sum \
+            "${EXPECTED_PACKAGE_ID}.${EXPECTED_VERSION}.nupkg" \
+            > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Upload verified release artifacts
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: |
+            artifacts/nuget-stj/${{ env.EXPECTED_PACKAGE_ID }}.${{ env.EXPECTED_VERSION }}.nupkg
+            artifacts/nuget-stj/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    name: Publish to NuGet.org
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: nuget-production
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download verified artifacts
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: artifacts/nuget-stj
+
+      - name: Verify exact artifact set and checksums
+        run: |
+          set -euo pipefail
+          NUPKG="artifacts/nuget-stj/${EXPECTED_PACKAGE_ID}.${EXPECTED_VERSION}.nupkg"
+          SUMS="artifacts/nuget-stj/SHA256SUMS.txt"
+          test -f "$NUPKG"
+          test -f "$SUMS"
+          mapfile -t FILES < <(find artifacts/nuget-stj -maxdepth 1 -type f | sort)
+          expected=(
+            "$NUPKG"
+            "$SUMS"
+          )
+          mapfile -t EXPECTED_SORTED < <(printf '%s\n' "${expected[@]}" | sort)
+          if [[ "${#FILES[@]}" -ne 2 ]]; then
+            echo "Unexpected artifact file count: ${#FILES[@]}"
+            printf '%s\n' "${FILES[@]}"
+            exit 1
+          fi
+          if [[ "${FILES[*]}" != "${EXPECTED_SORTED[*]}" ]]; then
+            echo "Artifact set mismatch."
+            echo "Found:"
+            printf '%s\n' "${FILES[@]}"
+            echo "Expected:"
+            printf '%s\n' "${EXPECTED_SORTED[@]}"
+            exit 1
+          fi
+          if find artifacts/nuget-stj -maxdepth 1 -type f -name '*.snupkg' | grep -q .; then
+            echo "Unexpected snupkg present in STJ publish artifacts."
+            exit 1
+          fi
+          (cd artifacts/nuget-stj && sha256sum -c SHA256SUMS.txt)
+
+      - name: NuGet login (OIDC → temporary API key)
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push STJ package to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          NUPKG="artifacts/nuget-stj/${EXPECTED_PACKAGE_ID}.${EXPECTED_VERSION}.nupkg"
+          if [[ -z "${NUGET_API_KEY}" ]]; then
+            echo "NuGet temporary API key was not produced."
+            exit 1
+          fi
+          # No --skip-duplicate: duplicate version must fail hard.
+          # Do not print NUGET_API_KEY.
+          # nupkg-only preview: --no-symbols; no snupkg push.
+          dotnet nuget push "$NUPKG" \
+            --api-key "${NUGET_API_KEY}" \
+            --source "${NUGET_SOURCE}" \
+            --timeout 600 \
+            --no-symbols
+
+  github-release:
+    name: Create GitHub Release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download verified artifacts
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: artifacts/nuget-stj
+
+      - name: Verify exact artifact set and checksums
+        run: |
+          set -euo pipefail
+          NUPKG="artifacts/nuget-stj/${EXPECTED_PACKAGE_ID}.${EXPECTED_VERSION}.nupkg"
+          SUMS="artifacts/nuget-stj/SHA256SUMS.txt"
+          test -f "$NUPKG"
+          test -f "$SUMS"
+          mapfile -t FILES < <(find artifacts/nuget-stj -maxdepth 1 -type f | sort)
+          expected=(
+            "$NUPKG"
+            "$SUMS"
+          )
+          mapfile -t EXPECTED_SORTED < <(printf '%s\n' "${expected[@]}" | sort)
+          if [[ "${#FILES[@]}" -ne 2 ]]; then
+            echo "Unexpected artifact file count: ${#FILES[@]}"
+            printf '%s\n' "${FILES[@]}"
+            exit 1
+          fi
+          if [[ "${FILES[*]}" != "${EXPECTED_SORTED[*]}" ]]; then
+            echo "Artifact set mismatch."
+            exit 1
+          fi
+          (cd artifacts/nuget-stj && sha256sum -c SHA256SUMS.txt)
+
+      - name: Create GitHub Release for tag
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          NUPKG="artifacts/nuget-stj/${EXPECTED_PACKAGE_ID}.${EXPECTED_VERSION}.nupkg"
+          gh release create "${EXPECTED_TAG}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "SmartEnum.SystemTextJson ${EXPECTED_VERSION}" \
+            --notes "Preview package **${EXPECTED_PACKAGE_ID}** \`${EXPECTED_VERSION}\` published to NuGet.org.
+
+          - Package: https://www.nuget.org/packages/${EXPECTED_PACKAGE_ID}/${EXPECTED_VERSION}
+          - Depends on: SmartEnum ${EXPECTED_VERSION}
+          - Authentication: NuGet Trusted Publishing (GitHub OIDC)
+          - Workflow: \`.github/workflows/publish-nuget-stj.yml\`
+          - nupkg-only preview (no symbol package).
+          - Native AOT / trimming for this package are not claimed by this release.
+
+          Attached artifact is the exact validated \`.nupkg\` from the publish pipeline." \
+            --prerelease \
+            "$NUPKG"

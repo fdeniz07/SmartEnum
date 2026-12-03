@@ -152,7 +152,7 @@ System.Text.Json support lives in a **separate** integration package so Core kee
 
 ## System.Text.Json integration (`SmartEnum.SystemTextJson`)
 
-Optional package id **`SmartEnum.SystemTextJson`** (`src/SmartEnum.SystemTextJson`, TFM `net10.0`). It references Core and provides explicit converters for SmartEnum domain types. **It is not published to NuGet.org yet**—consume it from this repository (project reference) until a release is cut.
+Optional package id **`SmartEnum.SystemTextJson`** (`src/SmartEnum.SystemTextJson`, TFM `net10.0`). It references Core and provides explicit converters for SmartEnum domain types. **It is not published to NuGet.org yet**—consume it from this repository (project reference) until a release is cut. Publishing enablement (pack metadata, CI validation, dedicated workflow) is documented in [docs/release/nuget-stj-preview-checklist.md](docs/release/nuget-stj-preview-checklist.md). Core Trusted Publishing does **not** authorize this package.
 
 ### Serialization modes
 
@@ -235,7 +235,7 @@ OrderInfo? result = JsonSerializer.Deserialize(json, context.OrderInfo);
 | Topic | Status |
 | --- | --- |
 | Target framework | `net10.0` |
-| NuGet publication | **Not published** (in-repo only) |
+| NuGet publication | **Not published** (in-repo enablement only; see [nuget-stj-preview-checklist.md](docs/release/nuget-stj-preview-checklist.md)) |
 | Value mode `TValue` | `int` and `string` only |
 | AOT for this package | **Not verified** — do not inherit Core M2.11 claims |
 | Trimming for this package | **Not verified** — do not inherit Core M2.11 claims |
@@ -276,6 +276,7 @@ SmartEnum/
 │   ├── USAGE.md
 │   ├── USAGE.tr.md
 │   ├── release/nuget-preview-checklist.md
+│   ├── release/nuget-stj-preview-checklist.md
 │   ├── architecture/decisions/            # ADRs (including ADR-006, ADR-007) + .tr.md counterparts
 │   └── design/
 │       ├── SOURCE_GENERATOR.md
@@ -283,6 +284,8 @@ SmartEnum/
 │       ├── REGISTRY.md
 │       └── REGISTRY.tr.md
 ├── .github/workflows/ci.yml
+├── .github/workflows/publish-nuget.yml
+├── .github/workflows/publish-nuget-stj.yml
 ├── global.json
 ├── LICENSE
 ├── README.md
@@ -295,7 +298,8 @@ SmartEnum/
 | Document | Content |
 | --- | --- |
 | [docs/USAGE.md](docs/USAGE.md) | Consumer usage, lookup, equality, limitations |
-| [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) | Preview pack / symbol validation checklist |
+| [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) | Core preview pack / symbol validation checklist |
+| [docs/release/nuget-stj-preview-checklist.md](docs/release/nuget-stj-preview-checklist.md) | STJ preview pack / publish readiness checklist (**not published**) |
 | [docs/release/versioning-and-support.md](docs/release/versioning-and-support.md) | SemVer and support expectations |
 | [docs/design/SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) | Generator design and diagnostics |
 | [docs/architecture/decisions/README.md](docs/architecture/decisions/README.md) | Accepted ADRs |

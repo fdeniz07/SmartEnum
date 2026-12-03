@@ -13,11 +13,16 @@
     <Copyright>Copyright (c) Fatih Deniz</Copyright>
     <Description>System.Text.Json converters for SmartEnum domain types.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>package-icon.png</PackageIcon>
     <PackageProjectUrl>https://github.com/fdeniz07/SmartEnum</PackageProjectUrl>
     <PackageTags>smartenum;enum;dotnet;json;system-text-json</PackageTags>
+    <PackageReleaseNotes>Preview of SmartEnum.SystemTextJson for .NET 10 (net10.0). Name and Value converter modes; AddSmartEnumConverter registration; Metadata JsonSerializerContext support. Depends on SmartEnum 1.0.0-preview.1. Native AOT, trimming, and Serialization-only source generation are not claimed for this package.</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/fdeniz07/SmartEnum</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <!-- First STJ preview is nupkg-only; do not emit a sibling .snupkg. -->
+    <IncludeSymbols>false</IncludeSymbols>
   </PropertyGroup>
 
   <!--
@@ -34,6 +39,11 @@
       <!-- Keep compile/runtime flow for in-repo consumers; only suppress the pack dependency. -->
       <SuppressDependencyWhenPacking>true</SuppressDependencyWhenPacking>
     </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\assets\branding\package-icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <!--

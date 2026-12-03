@@ -15,8 +15,9 @@ SmartEnum is a lightweight Smart Enum library for .NET: named, typed values with
 | Core restore id (not shipping) | `SmartEnum.Core` (`IsPackable=false`) | [`src/SmartEnum/SmartEnum.csproj`](src/SmartEnum/SmartEnum.csproj) |
 | Generator packable | `false` | [`src/SmartEnum.Generators/SmartEnum.Generators.csproj`](src/SmartEnum.Generators/SmartEnum.Generators.csproj) |
 | STJ package id (in-repo; **not published**) | `SmartEnum.SystemTextJson` | [`src/SmartEnum.SystemTextJson/SmartEnum.SystemTextJson.csproj`](src/SmartEnum.SystemTextJson/SmartEnum.SystemTextJson.csproj); version from `ShippingPackageVersion.props` |
+| STJ publish workflow (in-repo; **not executed**) | `.github/workflows/publish-nuget-stj.yml` | Tag `stj-v1.0.0-preview.1`; nupkg-only; checklist [docs/release/nuget-stj-preview-checklist.md](docs/release/nuget-stj-preview-checklist.md) |
 
-**Publication:** Preview packaging is implemented in-repo and `SmartEnum` `1.0.0-preview.1` is published on NuGet.org: [NuGet package page](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1). See [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) and [ROADMAP.md](ROADMAP.md) (M2.10).
+**Publication:** Preview packaging is implemented in-repo and `SmartEnum` `1.0.0-preview.1` is published on NuGet.org: [NuGet package page](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1). See [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) and [ROADMAP.md](ROADMAP.md) (M2.10). **`SmartEnum.SystemTextJson` remains not published**; Core Trusted Publishing does **not** authorize STJ.
 
 ## 3. Supported target frameworks
 
@@ -62,8 +63,10 @@ Solution entry: [`SmartEnum.slnx`](SmartEnum.slnx).
 - `SmartEnumJsonConverter<TEnum, TValue>` — Name / Value modes; Value mode limited to `int` / `string` `TValue`
 - `SmartEnumJsonSerializerOptionsExtensions.AddSmartEnumConverter<TEnum, TValue>` — explicit registration + duplicate/`CanConvert` protection
 - Main sources: `SmartEnumJsonConverter.cs`, `SmartEnumJsonConverterMode.cs`, `SmartEnumJsonSerializerOptionsExtensions.cs`
-- Pack: post-pack inject of shipping `SmartEnum` dependency (`inject-shipping-dependency.ps1`); no `SmartEnum.Core` pack dependency; Core assembly not embedded
+- Pack: post-pack inject of shipping `SmartEnum` dependency (`inject-shipping-dependency.ps1`); no `SmartEnum.Core` pack dependency; Core assembly not embedded; PackageReadmeFile/PackageIcon aligned with Core; nupkg-only (`IncludeSymbols=false`)
 - Tests: `tests/unit/SmartEnum.SystemTextJson.Tests/` (unit + Metadata `JsonSerializerContext` + Metadata\|Serialization smoke)
+- CI: `ci.yml` packs STJ to `artifacts/nuget-stj/`, validates nuspec/contents, runs clean local-feed consumer (`CONSUMER_OK`)
+- Publish path: [`.github/workflows/publish-nuget-stj.yml`](.github/workflows/publish-nuget-stj.yml) present; tag/Trusted Publishing/publication **not** executed
 
 **Native AOT for `SmartEnum.SystemTextJson`:** **open follow-up / not verified** — do **not** claim STJ NativeAOT. Core M2.11 `linux-x64` evidence does **not** apply.
 
@@ -139,7 +142,7 @@ Operational checklist: [docs/release/nuget-preview-checklist.md](docs/release/nu
 | Workflow file | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | Job / required check name | **Build and test** |
 | Triggers | `pull_request` / `push` to `main`, `workflow_dispatch` |
-| Behavior | Restore, Release build, four test projects, pack, layout smoke validation, upload NuGet artifacts |
+| Behavior | Restore, Release build, test projects (including STJ), Core pack + STJ pack, layout smoke validation, STJ clean consumer, upload Core NuGet artifacts |
 | Publish | **Not** performed by CI |
 
 Branch protection on `main` requires **Build and test** (see [CONTRIBUTING.md](CONTRIBUTING.md)).
@@ -163,7 +166,8 @@ Branch protection on `main` requires **Build and test** (see [CONTRIBUTING.md](C
 | [docs/design/SOURCE_GENERATOR.tr.md](docs/design/SOURCE_GENERATOR.tr.md) | Turkish counterpart of [docs/design/SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) |
 | [docs/design/REGISTRY.md](docs/design/REGISTRY.md) | Registry behavior notes |
 | [docs/design/REGISTRY.tr.md](docs/design/REGISTRY.tr.md) | Turkish counterpart of [docs/design/REGISTRY.md](docs/design/REGISTRY.md) |
-| [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) | Preview pack / publish checklist |
+| [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) | Core preview pack / publish checklist |
+| [docs/release/nuget-stj-preview-checklist.md](docs/release/nuget-stj-preview-checklist.md) | STJ preview pack / publish readiness (**not published**) |
 | [docs/release/versioning-and-support.md](docs/release/versioning-and-support.md) | SemVer and support |
 | [docs/architecture/decisions/README.md](docs/architecture/decisions/README.md) | ADR index |
 | [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md) | System.Text.Json integration package |
@@ -191,19 +195,27 @@ Branch protection on `main` requires **Build and test** (see [CONTRIBUTING.md](C
 
 | Entry | Status |
 | --- | --- |
-| Local / CI pack path | **Implemented** — Packaging project + `ci.yml` |
-| Publish workflow | **Implemented** — [`.github/workflows/publish-nuget.yml`](.github/workflows/publish-nuget.yml) (tag `v1.0.0-preview.1` only; actions pinned to full commit SHAs) |
-| Package identity for publish | `SmartEnum` / `1.0.0-preview.1` — `ShippingPackageVersion.props` is version source of truth; workflow validates tag ↔ Version |
+| Local / CI pack path | **Implemented** — Packaging project + `ci.yml` (Core + STJ pack validation) |
+| Publish workflow (Core) | **Implemented** — [`.github/workflows/publish-nuget.yml`](.github/workflows/publish-nuget.yml) (tag `v1.0.0-preview.1` only; actions pinned to full commit SHAs) |
+| Publish workflow (STJ) | **Implemented in-repo; not executed** — [`.github/workflows/publish-nuget-stj.yml`](.github/workflows/publish-nuget-stj.yml) (tag `stj-v1.0.0-preview.1` only; nupkg-only; no Core pack/push) |
+| Package identity for Core publish | `SmartEnum` / `1.0.0-preview.1` — `ShippingPackageVersion.props` is version source of truth; workflow validates tag ↔ Version |
+| Package identity for STJ publish | `SmartEnum.SystemTextJson` / `1.0.0-preview.1` — same props; workflow validates PackageId + Version; **not published** |
 | Authentication | NuGet Trusted Publishing / GitHub OIDC via pinned `NuGet/login` (`v1.2.0` SHA); Environment secret `NUGET_USER` (profile name, not email) |
-| Artifact integrity | SHA-256 + exact three-file set (`nupkg`, `snupkg`, `SHA256SUMS.txt`) on publish and release jobs; nupkg push uses `--no-symbols`, snupkg is a separate second push |
-| Partial publish ops | [docs/release/partial-nuget-publish-runbook.md](docs/release/partial-nuget-publish-runbook.md) |
-| Tag `v1.0.0-preview.1` | **Created** — publish trigger used |
-| GitHub Environment `nuget-production` | **Configured** (maintainer-confirmed via GitHub UI) — required reviewer `@fdeniz07`; prevent self-review disabled; admin bypass disabled; wait timer disabled; deployment tag restriction `v1.0.0-preview.1`; secret `NUGET_USER` exists (NuGet.org profile username, not an API key; value not independently validated here) |
-| NuGet Trusted Publishing policy | **Configured / Active** (maintainer-confirmed via GitHub UI) — `SmartEnumPolicy`; owner `fdeniz07`; package scope `SmartEnum`; GitHub Actions; repo `fdeniz07/SmartEnum`; workflow `publish-nuget.yml`; environment `nuget-production` |
-| NuGet.org `1.0.0-preview.1` | **Published** — [package page](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1) |
-| GitHub Release after NuGet.org success | **Created** — [release `v1.0.0-preview.1`](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1) |
+| Artifact integrity (Core) | SHA-256 + exact three-file set (`nupkg`, `snupkg`, `SHA256SUMS.txt`) on publish and release jobs; nupkg push uses `--no-symbols`, snupkg is a separate second push |
+| Artifact integrity (STJ) | SHA-256 + exact two-file set (`nupkg`, `SHA256SUMS.txt`); push uses `--no-symbols`; no snupkg |
+| Partial publish ops | [docs/release/partial-nuget-publish-runbook.md](docs/release/partial-nuget-publish-runbook.md) (Core) |
+| STJ checklist | [docs/release/nuget-stj-preview-checklist.md](docs/release/nuget-stj-preview-checklist.md) |
+| Tag `v1.0.0-preview.1` | **Created** — Core publish trigger used |
+| Tag `stj-v1.0.0-preview.1` | **Not created** |
+| GitHub Environment `nuget-production` | **Configured** (maintainer-confirmed via GitHub UI) — required reviewer `@fdeniz07`; prevent self-review disabled; admin bypass disabled; wait timer disabled; deployment tag restriction historically for Core `v1.0.0-preview.1` (owner must confirm STJ tag allowance before STJ publish); secret `NUGET_USER` exists (NuGet.org profile username, not an API key; value not independently validated here) |
+| NuGet Trusted Publishing policy (Core) | **Configured / Active** (maintainer-confirmed via GitHub UI) — `SmartEnumPolicy`; owner `fdeniz07`; package scope `SmartEnum`; GitHub Actions; repo `fdeniz07/SmartEnum`; workflow `publish-nuget.yml`; environment `nuget-production` |
+| NuGet Trusted Publishing policy (STJ) | **Not configured** — required manual WP5: Package ID `SmartEnum.SystemTextJson`, Repository `fdeniz07/SmartEnum`, Workflow `publish-nuget-stj.yml`, Environment `nuget-production`. Core policy does **not** authorize STJ. |
+| NuGet.org Core `1.0.0-preview.1` | **Published** — [package page](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1) |
+| NuGet.org STJ `1.0.0-preview.1` | **Not published** |
+| GitHub Release after Core NuGet.org success | **Created** — [release `v1.0.0-preview.1`](https://github.com/fdeniz07/SmartEnum/releases/tag/v1.0.0-preview.1) |
+| GitHub Release for STJ | **Not created** |
 
-Native AOT / trimming validation (M2.11) is **implemented** for scoped `linux-x64` evidence and is **not** a gate of the NuGet preview publish workflow. See §6 and [ROADMAP.md](ROADMAP.md).
+Native AOT / trimming validation (M2.11) is **implemented** for scoped Core `linux-x64` evidence and is **not** a gate of the NuGet preview publish workflows. STJ AOT/trim remain unverified. See §5–§6 and [ROADMAP.md](ROADMAP.md).
 
 ## 13. Security and contribution
 
