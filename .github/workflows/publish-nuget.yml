@@ -91,14 +91,15 @@ jobs:
           from pathlib import Path
           expected_id = "${EXPECTED_PACKAGE_ID}"
           expected_version = "${EXPECTED_VERSION}"
-          text = Path("src/SmartEnum.Packaging/SmartEnum.Packaging.csproj").read_text(encoding="utf-8")
-          package_id = re.search(r"<PackageId>\s*([^<]+?)\s*</PackageId>", text)
-          version = re.search(r"<Version>\s*([^<]+?)\s*</Version>", text)
+          packaging = Path("src/SmartEnum.Packaging/SmartEnum.Packaging.csproj").read_text(encoding="utf-8")
+          version_props = Path("src/ShippingPackageVersion.props").read_text(encoding="utf-8")
+          package_id = re.search(r"<PackageId>\s*([^<]+?)\s*</PackageId>", packaging)
+          version = re.search(r"<Version>\s*([^<]+?)\s*</Version>", version_props)
           if package_id is None or package_id.group(1).strip() != expected_id:
               raise SystemExit(f"PackageId mismatch: {package_id.group(1) if package_id else None}")
           if version is None or version.group(1).strip() != expected_version:
               raise SystemExit(f"Version mismatch: {version.group(1) if version else None}")
-          print(f"Packaging.csproj PackageId={expected_id} Version={expected_version} OK")
+          print(f"PackageId={expected_id} Version={expected_version} OK (Packaging.csproj + ShippingPackageVersion.props)")
           PY
 
       - name: Setup .NET SDK

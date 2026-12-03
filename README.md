@@ -144,10 +144,104 @@ There is **no** reflection-based discovery, **no** runtime assembly scanning, **
 | `src/SmartEnum` | Core runtime (`IsPackable=false`; restore id `SmartEnum.Core` only to avoid solution ambiguity) |
 | `src/SmartEnum.Generators` | Roslyn generator (`IsPackable=false`) |
 | `src/SmartEnum.Packaging` | Produces the shipping `SmartEnum` nupkg |
+| `src/SmartEnum.SystemTextJson` | Optional System.Text.Json converters (`net10.0`; references Core; not published yet) |
 
 Core and Generator do **not** `ProjectReference` each other. Packaging gathers `GetTargetPath` / documentation outputs into one package. Decision record: [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md).
 
-Planned (not in this repository): optional `SmartEnum.SystemTextJson` and `SmartEnum.EntityFrameworkCore` integration packages. JSON and EF Core conversion are not implemented in Core.
+System.Text.Json support lives in a **separate** integration package so Core keeps zero System.Text.Json dependencies ([ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md)). EF Core conversion is **not** implemented (planned separately).
+
+## System.Text.Json integration (`SmartEnum.SystemTextJson`)
+
+Optional package id **`SmartEnum.SystemTextJson`** (`src/SmartEnum.SystemTextJson`, TFM `net10.0`). It references Core and provides explicit converters for SmartEnum domain types. **It is not published to NuGet.org yet**—consume it from this repository (project reference) until a release is cut.
+
+### Serialization modes
+
+| Mode | Selection | Behavior |
+| --- | --- | --- |
+| **Name** (default) | `SmartEnumJsonConverterMode.Name` or omit | Writes `Name` as a JSON string; resolves with ordinal, case-sensitive `TryFromName`. Unknown / empty / whitespace-only names → `JsonException`. Non-string tokens → `JsonException`. |
+| **Value** | `SmartEnumJsonConverterMode.Value` | Writes the underlying `Value`. Supported `TValue` types: **`int`** and **`string` only**. Other `TValue` types throw `NotSupportedException` at converter construction. Invalid tokens / unknown values → `JsonException`. |
+
+Name mode works for any Core `TValue`; Value mode does **not** (unsupported `TValue` → `NotSupportedException` at construction).
+
+### Registration
+
+```csharp
+using System.Text.Json;
+using SmartEnum.SystemTextJson;
+
+var options = new JsonSerializerOptions();
+
+// Name mode (default)
+options.AddSmartEnumConverter<OrderStatus, int>();
+
+// Value mode
+options.AddSmartEnumConverter<OrderStatus, int>(
+    SmartEnumJsonConverterMode.Value);
+```
+
+- Registration is explicit and generic (`TEnum`, `TValue`).
+- The extension returns the **same** `JsonSerializerOptions` instance (fluent).
+- Register while options are mutable; read-only options throw `InvalidOperationException`.
+- Registering the same domain twice (or any converter whose `CanConvert` returns true for that domain) throws `InvalidOperationException`.
+- There is **no** converter factory and **no** attribute-based registration.
+
+### `JsonSerializerContext` (source generation)
+
+Verified sequence (Metadata generation):
+
+1. Create a mutable `JsonSerializerOptions`.
+2. Call `AddSmartEnumConverter` for each domain.
+3. Construct a generated `JsonSerializerContext` with **that same** options instance.
+4. Serialize / deserialize with the context’s generated `JsonTypeInfo`.
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using SmartEnum.SystemTextJson;
+
+public sealed class OrderInfo
+{
+    public required OrderStatus Status { get; set; }
+}
+
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
+[JsonSerializable(typeof(OrderInfo))]
+internal partial class AppJsonContext : JsonSerializerContext
+{
+}
+
+var options = new JsonSerializerOptions();
+options.AddSmartEnumConverter<OrderStatus, int>();
+
+var context = new AppJsonContext(options);
+
+string json = JsonSerializer.Serialize(
+    new OrderInfo { Status = OrderStatus.Pending },
+    context.OrderInfo);
+
+OrderInfo? result = JsonSerializer.Deserialize(json, context.OrderInfo);
+```
+
+**Verified:** Metadata mode; DTO properties; collections of SmartEnum values; Metadata + Serialization generation smoke-tested with custom converters via the **metadata path**.
+
+**Not claimed:** custom-converter execution on the generated Serialization **fast path**; Serialization-only (`JsonSourceGenerationMode.Serialization`) generation support.
+
+### Null behavior
+
+`HandleNull` is **not** overridden. System.Text.Json reference-type defaults apply: JSON `null` deserializes to `null`; a null SmartEnum reference serializes as JSON `null`.
+
+### Compatibility and limitations
+
+| Topic | Status |
+| --- | --- |
+| Target framework | `net10.0` |
+| NuGet publication | **Not published** (in-repo only) |
+| Value mode `TValue` | `int` and `string` only |
+| AOT for this package | **Not verified** — do not inherit Core M2.11 claims |
+| Trimming for this package | **Not verified** — do not inherit Core M2.11 claims |
+| Serialization-only source generation | **Not supported / not claimed** |
+
+Decision record: [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md).
 
 ## Build and test
 
@@ -169,9 +263,11 @@ SmartEnum/
 ├── src/
 │   ├── SmartEnum/                         # Core runtime
 │   ├── SmartEnum.Generators/              # Source generator
-│   └── SmartEnum.Packaging/               # Shipping NuGet package project
+│   ├── SmartEnum.Packaging/               # Shipping NuGet package project
+│   └── SmartEnum.SystemTextJson/          # Optional System.Text.Json converters
 ├── tests/
 │   ├── unit/SmartEnum.Tests/
+│   ├── unit/SmartEnum.SystemTextJson.Tests/
 │   ├── generators/SmartEnum.Generators.Tests/
 │   └── integration/
 │       ├── SmartEnum.Generator.IntegrationTests/
@@ -180,7 +276,7 @@ SmartEnum/
 │   ├── USAGE.md
 │   ├── USAGE.tr.md
 │   ├── release/nuget-preview-checklist.md
-│   ├── architecture/decisions/            # ADRs (including ADR-006) + .tr.md counterparts
+│   ├── architecture/decisions/            # ADRs (including ADR-006, ADR-007) + .tr.md counterparts
 │   └── design/
 │       ├── SOURCE_GENERATOR.md
 │       ├── SOURCE_GENERATOR.tr.md
@@ -204,6 +300,7 @@ SmartEnum/
 | [docs/design/SOURCE_GENERATOR.md](docs/design/SOURCE_GENERATOR.md) | Generator design and diagnostics |
 | [docs/architecture/decisions/README.md](docs/architecture/decisions/README.md) | Accepted ADRs |
 | [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md) | Single NuGet package distribution |
+| [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md) | System.Text.Json integration package |
 | [ROADMAP.md](ROADMAP.md) | Milestone plan and status |
 | [MANIFEST.md](MANIFEST.md) | Repository technical inventory |
 

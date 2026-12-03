@@ -144,10 +144,104 @@ Farklı domain’ler arasında `==` / `!=` desteklenmez (CS0019). `Equals(object
 | `src/SmartEnum` | Core runtime (`IsPackable=false`; çözüm belirsizliğini önlemek için restore kimliği yalnızca `SmartEnum.Core`) |
 | `src/SmartEnum.Generators` | Roslyn generator (`IsPackable=false`) |
 | `src/SmartEnum.Packaging` | Yayımlanan `SmartEnum` nupkg’yi üretir |
+| `src/SmartEnum.SystemTextJson` | İsteğe bağlı System.Text.Json converter’ları (`net10.0`; Core’a referans verir; henüz yayımlanmamıştır) |
 
 Core ve Generator birbirine **`ProjectReference` vermez**. Packaging, `GetTargetPath` / dokümantasyon çıktılarını tek pakette toplar. Karar kaydı: [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.tr.md).
 
-Planlanan (bu depoda yok): isteğe bağlı `SmartEnum.SystemTextJson` ve `SmartEnum.EntityFrameworkCore` entegrasyon paketleri. JSON ve EF Core dönüşümü Core’da uygulanmamıştır.
+System.Text.Json desteği, Core’un System.Text.Json bağımlılığı taşımaması için **ayrı** bir entegrasyon paketinde yer alır ([ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.tr.md)). EF Core dönüşümü **uygulanmamıştır** (ayrıca planlanır).
+
+## System.Text.Json entegrasyonu (`SmartEnum.SystemTextJson`)
+
+İsteğe bağlı paket kimliği **`SmartEnum.SystemTextJson`** (`src/SmartEnum.SystemTextJson`, TFM `net10.0`). Core’a referans verir ve SmartEnum domain tipleri için açık converter’lar sağlar. **Henüz NuGet.org’da yayımlanmamıştır**—sürüm kesilene kadar bu depodan (project reference) tüketilir.
+
+### Serileştirme modları
+
+| Mod | Seçim | Davranış |
+| --- | --- | --- |
+| **Name** (varsayılan) | `SmartEnumJsonConverterMode.Name` veya parametre yok | `Name`’i JSON string olarak yazar; ordinal, büyük/küçük harfe duyarlı `TryFromName` ile çözer. Bilinmeyen / boş / yalnızca boşluk adlar → `JsonException`. String olmayan token’lar → `JsonException`. |
+| **Value** | `SmartEnumJsonConverterMode.Value` | Altta yatan `Value`’yu yazar. Desteklenen `TValue` tipleri: yalnızca **`int`** ve **`string`**. Diğer `TValue` tipleri converter oluşturulurken `NotSupportedException` fırlatır. Geçersiz token / bilinmeyen değer → `JsonException`. |
+
+Name mode herhangi bir Core `TValue` ile çalışır; Value mode için bu geçerli **değildir** (desteklenmeyen `TValue` → oluşturma anında `NotSupportedException`).
+
+### Kayıt (registration)
+
+```csharp
+using System.Text.Json;
+using SmartEnum.SystemTextJson;
+
+var options = new JsonSerializerOptions();
+
+// Name mode (varsayılan)
+options.AddSmartEnumConverter<OrderStatus, int>();
+
+// Value mode
+options.AddSmartEnumConverter<OrderStatus, int>(
+    SmartEnumJsonConverterMode.Value);
+```
+
+- Kayıt açık ve generic’tir (`TEnum`, `TValue`).
+- Extension, **aynı** `JsonSerializerOptions` örneğini döndürür (fluent).
+- Options hâlâ değiştirilebilirken kaydedin; salt okunur options `InvalidOperationException` fırlatır.
+- Aynı domain’i iki kez kaydetmek (veya o domain için `CanConvert` true dönen herhangi bir converter) `InvalidOperationException` fırlatır.
+- **Converter factory yoktur** ve **attribute tabanlı kayıt yoktur**.
+
+### `JsonSerializerContext` (source generation)
+
+Doğrulanmış sıra (Metadata generation):
+
+1. Değiştirilebilir bir `JsonSerializerOptions` oluşturun.
+2. Her domain için `AddSmartEnumConverter` çağırın.
+3. Üretilmiş `JsonSerializerContext`’i **aynı** options örneğiyle oluşturun.
+4. Serileştirme / deserileştirme için context’in ürettiği `JsonTypeInfo`’yu kullanın.
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using SmartEnum.SystemTextJson;
+
+public sealed class OrderInfo
+{
+    public required OrderStatus Status { get; set; }
+}
+
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
+[JsonSerializable(typeof(OrderInfo))]
+internal partial class AppJsonContext : JsonSerializerContext
+{
+}
+
+var options = new JsonSerializerOptions();
+options.AddSmartEnumConverter<OrderStatus, int>();
+
+var context = new AppJsonContext(options);
+
+string json = JsonSerializer.Serialize(
+    new OrderInfo { Status = OrderStatus.Pending },
+    context.OrderInfo);
+
+OrderInfo? result = JsonSerializer.Deserialize(json, context.OrderInfo);
+```
+
+**Doğrulanmış:** Metadata mode; DTO property’leri; SmartEnum değer koleksiyonları; Metadata + Serialization generation, özel converter’larla **metadata yolu** üzerinden smoke-test edilmiştir.
+
+**İddia edilmez:** özel converter’ın üretilmiş Serialization **fast path**’inde çalışması; yalnızca Serialization (`JsonSourceGenerationMode.Serialization`) generation desteği.
+
+### Null davranışı
+
+`HandleNull` **override edilmez**. System.Text.Json referans tipi varsayılanları geçerlidir: JSON `null` → `null`; null SmartEnum referansı JSON `null` olarak serileştirilir.
+
+### Uyumluluk ve sınırlamalar
+
+| Konu | Durum |
+| --- | --- |
+| Hedef framework | `net10.0` |
+| NuGet yayımı | **Yayımlanmadı** (yalnızca depo içi) |
+| Value mode `TValue` | Yalnızca `int` ve `string` |
+| Bu paket için AOT | **Doğrulanmadı** — Core M2.11 iddialarını miras almayın |
+| Bu paket için trimming | **Doğrulanmadı** — Core M2.11 iddialarını miras almayın |
+| Yalnızca Serialization source generation | **Desteklenmez / iddia edilmez** |
+
+Karar kaydı: [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.tr.md).
 
 ## Derleme ve test
 
@@ -169,9 +263,11 @@ SmartEnum/
 ├── src/
 │   ├── SmartEnum/                         # Core runtime
 │   ├── SmartEnum.Generators/              # Source generator
-│   └── SmartEnum.Packaging/               # Shipping NuGet package project
+│   ├── SmartEnum.Packaging/               # Shipping NuGet package project
+│   └── SmartEnum.SystemTextJson/          # İsteğe bağlı System.Text.Json converter’ları
 ├── tests/
 │   ├── unit/SmartEnum.Tests/
+│   ├── unit/SmartEnum.SystemTextJson.Tests/
 │   ├── generators/SmartEnum.Generators.Tests/
 │   └── integration/
 │       ├── SmartEnum.Generator.IntegrationTests/
@@ -180,7 +276,7 @@ SmartEnum/
 │   ├── USAGE.md
 │   ├── USAGE.tr.md
 │   ├── release/nuget-preview-checklist.md
-│   ├── architecture/decisions/            # ADRs (including ADR-006) + .tr.md counterparts
+│   ├── architecture/decisions/            # ADRs (ADR-006, ADR-007 dahil) + .tr.md karşılıkları
 │   └── design/
 │       ├── SOURCE_GENERATOR.md
 │       ├── SOURCE_GENERATOR.tr.md
@@ -204,6 +300,7 @@ SmartEnum/
 | [docs/design/SOURCE_GENERATOR.tr.md](docs/design/SOURCE_GENERATOR.tr.md) | Generator tasarımı ve tanılama |
 | [docs/architecture/decisions/README.md](docs/architecture/decisions/README.md) | Kabul edilmiş ADR’ler |
 | [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.tr.md) | Tek NuGet paketi dağıtımı |
+| [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.tr.md) | System.Text.Json entegrasyon paketi |
 | [ROADMAP.md](ROADMAP.md) | Milestone planı ve durum |
 | [MANIFEST.md](MANIFEST.md) | Depo teknik envanteri |
 

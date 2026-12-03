@@ -11,9 +11,10 @@ SmartEnum is a lightweight Smart Enum library for .NET: named, typed values with
 | Field | Value | Source |
 | --- | --- | --- |
 | Shipping `PackageId` | `SmartEnum` | [`src/SmartEnum.Packaging/SmartEnum.Packaging.csproj`](src/SmartEnum.Packaging/SmartEnum.Packaging.csproj) |
-| Shipping `Version` | `1.0.0-preview.1` | same |
+| Shipping `Version` | `1.0.0-preview.1` | [`src/ShippingPackageVersion.props`](src/ShippingPackageVersion.props) (imported by Packaging + SystemTextJson) |
 | Core restore id (not shipping) | `SmartEnum.Core` (`IsPackable=false`) | [`src/SmartEnum/SmartEnum.csproj`](src/SmartEnum/SmartEnum.csproj) |
 | Generator packable | `false` | [`src/SmartEnum.Generators/SmartEnum.Generators.csproj`](src/SmartEnum.Generators/SmartEnum.Generators.csproj) |
+| STJ package id (in-repo; **not published**) | `SmartEnum.SystemTextJson` | [`src/SmartEnum.SystemTextJson/SmartEnum.SystemTextJson.csproj`](src/SmartEnum.SystemTextJson/SmartEnum.SystemTextJson.csproj); version from `ShippingPackageVersion.props` |
 
 **Publication:** Preview packaging is implemented in-repo and `SmartEnum` `1.0.0-preview.1` is published on NuGet.org: [NuGet package page](https://www.nuget.org/packages/SmartEnum/1.0.0-preview.1). See [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) and [ROADMAP.md](ROADMAP.md) (M2.10).
 
@@ -23,6 +24,7 @@ SmartEnum is a lightweight Smart Enum library for .NET: named, typed values with
 | --- | --- |
 | `src/SmartEnum` | `net10.0` |
 | `src/SmartEnum.Packaging` | `net10.0` |
+| `src/SmartEnum.SystemTextJson` | `net10.0` |
 | `src/SmartEnum.Generators` | `netstandard2.0` |
 | All test projects under `tests/` | `net10.0` |
 
@@ -35,7 +37,10 @@ SDK pin: [`global.json`](global.json) → `10.0.404`.
 | `src/SmartEnum/` | Core runtime (`SmartEnum<,>`, registry, validation exception) |
 | `src/SmartEnum.Generators/` | Incremental Roslyn source generator + diagnostics |
 | `src/SmartEnum.Packaging/` | Produces shipping nupkg; post-pack Core snupkg via `create-core-snupkg.ps1` |
+| `src/ShippingPackageVersion.props` | Shared shipping `<Version>` for Packaging and SystemTextJson |
+| `src/SmartEnum.SystemTextJson/` | Optional System.Text.Json converters; references Core; keep STJ out of Core ([ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md)); post-pack shipping-dependency inject |
 | `tests/unit/SmartEnum.Tests/` | Core unit tests |
+| `tests/unit/SmartEnum.SystemTextJson.Tests/` | STJ converter, registration, null, Metadata / Metadata+Serialization source-gen tests |
 | `tests/generators/SmartEnum.Generators.Tests/` | Generator driver / Verify snapshot tests |
 | `tests/integration/SmartEnum.Generator.IntegrationTests/` | Real compile with Analyzer project reference |
 | `tests/integration/SmartEnum.Package.IntegrationTests/` | Packs the shipping package and consumes it from a local feed |
@@ -51,7 +56,20 @@ Solution entry: [`SmartEnum.slnx`](SmartEnum.slnx).
 - `SmartEnumValidationException`
 - `SmartEnum.Internal.ISmartEnumGenerated<TSelf>` — public generator contract (`EditorBrowsable.Never`); consumers must **not** implement it manually
 
-**Planned** (not in this repository): optional `SmartEnum.SystemTextJson` and `SmartEnum.EntityFrameworkCore` packages ([README.md](README.md)).
+**Implemented** (`SmartEnum.SystemTextJson` assembly — in-repo M2.13 complete; **not published** to NuGet.org; [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md)):
+
+- `SmartEnumJsonConverterMode` — `Name` (default), `Value`
+- `SmartEnumJsonConverter<TEnum, TValue>` — Name / Value modes; Value mode limited to `int` / `string` `TValue`
+- `SmartEnumJsonSerializerOptionsExtensions.AddSmartEnumConverter<TEnum, TValue>` — explicit registration + duplicate/`CanConvert` protection
+- Main sources: `SmartEnumJsonConverter.cs`, `SmartEnumJsonConverterMode.cs`, `SmartEnumJsonSerializerOptionsExtensions.cs`
+- Pack: post-pack inject of shipping `SmartEnum` dependency (`inject-shipping-dependency.ps1`); no `SmartEnum.Core` pack dependency; Core assembly not embedded
+- Tests: `tests/unit/SmartEnum.SystemTextJson.Tests/` (unit + Metadata `JsonSerializerContext` + Metadata\|Serialization smoke)
+
+**Native AOT for `SmartEnum.SystemTextJson`:** **open follow-up / not verified** — do **not** claim STJ NativeAOT. Core M2.11 `linux-x64` evidence does **not** apply.
+
+**Trimming for `SmartEnum.SystemTextJson`:** **not verified** — do **not** claim STJ trimming. Core M2.11 trim evidence does **not** apply.
+
+**Planned** (not implemented): optional `SmartEnum.EntityFrameworkCore` package ([README.md](README.md)).
 
 **Deferred:** `Find*` APIs ([ADR-005](docs/architecture/decisions/ADR-005-lookup-and-equality.md)).
 
@@ -148,6 +166,7 @@ Branch protection on `main` requires **Build and test** (see [CONTRIBUTING.md](C
 | [docs/release/nuget-preview-checklist.md](docs/release/nuget-preview-checklist.md) | Preview pack / publish checklist |
 | [docs/release/versioning-and-support.md](docs/release/versioning-and-support.md) | SemVer and support |
 | [docs/architecture/decisions/README.md](docs/architecture/decisions/README.md) | ADR index |
+| [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md) | System.Text.Json integration package |
 
 ## 11. ADR and governance locations
 
@@ -155,12 +174,13 @@ Branch protection on `main` requires **Build and test** (see [CONTRIBUTING.md](C
 | --- | --- |
 | [ROADMAP.md](ROADMAP.md) | Milestone direction and status |
 | [MANIFEST.md](MANIFEST.md) | This inventory |
-| [docs/architecture/decisions/](docs/architecture/decisions/) | ADR-002 through ADR-006 (Accepted) |
+| [docs/architecture/decisions/](docs/architecture/decisions/) | ADR-002 through ADR-007 (Accepted) |
 | [docs/architecture/decisions/ADR-002-instance-discovery.tr.md](docs/architecture/decisions/ADR-002-instance-discovery.tr.md) | Turkish counterpart of [ADR-002](docs/architecture/decisions/ADR-002-instance-discovery.md) |
 | [docs/architecture/decisions/ADR-003-smart-enum-registry-validation.tr.md](docs/architecture/decisions/ADR-003-smart-enum-registry-validation.tr.md) | Turkish counterpart of [ADR-003](docs/architecture/decisions/ADR-003-smart-enum-registry-validation.md) |
 | [docs/architecture/decisions/ADR-004-registry-public-access.tr.md](docs/architecture/decisions/ADR-004-registry-public-access.tr.md) | Turkish counterpart of [ADR-004](docs/architecture/decisions/ADR-004-registry-public-access.md) |
 | [docs/architecture/decisions/ADR-005-lookup-and-equality.tr.md](docs/architecture/decisions/ADR-005-lookup-and-equality.tr.md) | Turkish counterpart of [ADR-005](docs/architecture/decisions/ADR-005-lookup-and-equality.md) |
 | [docs/architecture/decisions/ADR-006-single-nuget-package-distribution.tr.md](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.tr.md) | Turkish counterpart of [ADR-006](docs/architecture/decisions/ADR-006-single-nuget-package-distribution.md) |
+| [docs/architecture/decisions/ADR-007-system-text-json-integration-package.tr.md](docs/architecture/decisions/ADR-007-system-text-json-integration-package.tr.md) | Turkish counterpart of [ADR-007](docs/architecture/decisions/ADR-007-system-text-json-integration-package.md) |
 | [SECURITY.md](SECURITY.md) | Vulnerability reporting / support table |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution and PR workflow |
 | [CONTRIBUTING.tr.md](CONTRIBUTING.tr.md) | Turkish counterpart of [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -173,7 +193,7 @@ Branch protection on `main` requires **Build and test** (see [CONTRIBUTING.md](C
 | --- | --- |
 | Local / CI pack path | **Implemented** — Packaging project + `ci.yml` |
 | Publish workflow | **Implemented** — [`.github/workflows/publish-nuget.yml`](.github/workflows/publish-nuget.yml) (tag `v1.0.0-preview.1` only; actions pinned to full commit SHAs) |
-| Package identity for publish | `SmartEnum` / `1.0.0-preview.1` — Packaging.csproj is version source of truth; workflow validates tag ↔ Version |
+| Package identity for publish | `SmartEnum` / `1.0.0-preview.1` — `ShippingPackageVersion.props` is version source of truth; workflow validates tag ↔ Version |
 | Authentication | NuGet Trusted Publishing / GitHub OIDC via pinned `NuGet/login` (`v1.2.0` SHA); Environment secret `NUGET_USER` (profile name, not email) |
 | Artifact integrity | SHA-256 + exact three-file set (`nupkg`, `snupkg`, `SHA256SUMS.txt`) on publish and release jobs; nupkg push uses `--no-symbols`, snupkg is a separate second push |
 | Partial publish ops | [docs/release/partial-nuget-publish-runbook.md](docs/release/partial-nuget-publish-runbook.md) |
